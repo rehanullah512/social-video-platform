@@ -1,0 +1,20 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: svp-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: social_video_platform
+      POSTGRES_USER: svp_local
+      POSTGRES_PASSWORD: svp_local_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - svp_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U svp_local -d social_video_platform"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+volumes:
+  svp_postgres_data:
