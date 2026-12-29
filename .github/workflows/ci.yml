@@ -10,6 +10,23 @@ jobs:
   backend:
     name: Backend typecheck, tests and build
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: social_video_platform
+          POSTGRES_USER: svp_local
+          POSTGRES_PASSWORD: svp_local_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U svp_local -d social_video_platform"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://svp_local:svp_local_password@localhost:5432/social_video_platform
+      NODE_ENV: test
     defaults:
       run:
         working-directory: backend
@@ -20,6 +37,7 @@ jobs:
           node-version: 22
       - run: npm install
       - run: npm run typecheck
+      - run: npm run migrate
       - run: npm test
       - run: npm run build
   mobile:
