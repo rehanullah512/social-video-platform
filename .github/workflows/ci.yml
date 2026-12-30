@@ -40,6 +40,21 @@ jobs:
       - run: npm run migrate
       - run: npm test
       - run: npm run build
+      - name: Smoke test API process
+        run: |
+          npm start > /tmp/social-video-platform-api.log 2>&1 &
+          API_PID=$!
+          trap 'kill "$API_PID" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 20); do
+            if curl --fail --silent http://127.0.0.1:4000/health/live > /tmp/live.json; then break; fi
+            sleep 1
+          done
+          grep -q '"status":"ok"' /tmp/live.json
+          for attempt in $(seq 1 20); do
+            if curl --fail --silent http://127.0.0.1:4000/health/ready > /tmp/ready.json; then break; fi
+            sleep 1
+          done
+          grep -q '"status":"ready"' /tmp/ready.json
   mobile:
     name: Flutter analyze, test and Android build
     runs-on: ubuntu-latest
