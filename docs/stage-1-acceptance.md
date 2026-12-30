@@ -10,44 +10,48 @@
 | Repository exists and read/write access works | Passed | Source files committed to `main` |
 | Backend source scaffold committed | Passed | TypeScript API, configuration, database pool and migration runner |
 | Flutter source scaffold committed | Passed | Flutter app shell and widget test |
-| Android APK compiles | Passed | [CI run #52752213515](https://github.com/rehanullah512/social-video-platform/actions/runs/52752213515) |
-| Android debug APK artifact uploaded | Passed | Artifact `social-video-platform-android-debug-apk` in [CI run #52752213515](https://github.com/rehanullah512/social-video-platform/actions/runs/52752213515); expires 2027-01-13 |
-| Backend typecheck and production build | Passed | [CI run #52752213515](https://github.com/rehanullah512/social-video-platform/actions/runs/52752213515) |
+| Android APK compiles | Passed | [CI run #52784698568](https://github.com/rehanullah512/social-video-platform/actions/runs/52784698568) |
+| ARM64 debug APK artifact uploaded | Passed | Artifact `social-video-platform-android-arm64-debug-apk` in [CI run #52784698568](https://github.com/rehanullah512/social-video-platform/actions/runs/52784698568); expires 2027-01-13 |
+| Backend typecheck, tests and production build | Passed | [CI run #52784698568](https://github.com/rehanullah512/social-video-platform/actions/runs/52784698568) |
 | PostgreSQL service connection and migration | Passed in CI | PostgreSQL 16 service, readiness checks and `npm run migrate` |
-| Automated backend and Flutter tests | Passed | [CI run #52752213515](https://github.com/rehanullah512/social-video-platform/actions/runs/52752213515) |
 | Environment validation | Passed | Valid and invalid environment schema tests passed |
 | API runtime smoke test | Passed | API process started; liveness and readiness endpoints checked in CI run #52751386023 |
-| Secret scanning | Passed | Gitleaks passed in CI run #52752213515 |
+| Secret scanning | Passed | Gitleaks passed in CI run #52784698568 |
 | Architecture, setup and security documentation | Passed as initial documents | `docs/architecture.md`, `docs/security-baseline.md` |
-| Physical Android installation | Failed / investigation open | Tester report 2026-12-30: Redmi Note 13, model 23129RAA4G, Android 15, Riyadh, Saudi Arabia; APK installation failed. App launch and subsequent checks not run. Exact installer error and screenshot not yet supplied. |
-| Regional validation | Partial / open | Saudi Arabia physical-device attempt recorded; Pakistan network/operator and Pakistan-specific validation remain untested |
+| Physical Android installation | Passed | Tester successfully installed and opened the ARM64 build on Redmi Note 13, model 23129RAA4G, Android 15, Riyadh, Saudi Arabia; screenshot supplied 2026-12-30 |
+| Physical app startup / first screen | Passed (basic smoke test only) | App displayed its current HomeScreen after a reported 2–3 second plain white startup screen; screenshot supplied 2026-12-30 |
+| Navigation and interactive flows | Not tested / not present in current shell | Current HomeScreen is a static scaffold; play icon is decorative and no navigation/feed/player interactions are implemented |
+| Network, localization and restart checks | Not tested | No results supplied yet |
+| Pakistan regional validation | Pending | Pakistan network/operator and Pakistan-specific device/localization/privacy/content-safety validation remain untested |
 | Technical risks documented | Passed as initial register | `docs/risk-register.md` |
-
-## Progress calculation
-
-The earlier provisional percentage is withdrawn because the physical installation attempt has now failed and the acceptance areas need to be scored against the updated evidence. CI success is confirmed, but device acceptance is not. A revised percentage will be issued after the installation failure is diagnosed and the device checklist is rerun.
 
 ## Device report recorded
 
-- Tester: APK not installed; tester name/initials not supplied.
+- Date: 2026-12-30.
+- Tester: Device owner; tester initials not supplied.
 - Device: Redmi Note 13, model 23129RAA4G.
 - Android: 15.
 - Location: Riyadh, Saudi Arabia.
-- Network: Other (provider not specified).
-- APK installation: Failed.
-- App launch, navigation, Wi-Fi, mobile data, Urdu/RTL and restart: Not tested.
-- Observation: “Apk installationis failed”.
-- Required follow-up: exact Android installer error text or screenshot; confirm the APK was downloaded from the artifact in CI run #52752213515 and extracted from the ZIP.
+- Network: Other / not specified.
+- APK installation: Passed with the ARM64 build.
+- App launch: Passed; app reached the current HomeScreen.
+- Startup observation: Plain white screen for approximately 2–3 seconds before the HomeScreen appeared.
+- HomeScreen content observed: “Social Video Platform”, a play-circle icon, “Create. Share. Connect.” and “Your creator-first video community starts here.”
+- Navigation, Wi-Fi, mobile data, Urdu/RTL and restart: Not tested / not reported.
+- Evidence: user-supplied screenshot in conversation dated 2026-12-30.
+
+## Scope clarification
+
+The current Flutter client is only a foundation shell. The play-circle icon is a static icon, not a working play button. No video feed, upload, account, profile, messaging, or other social product flows are implemented in this Stage 1 scaffold. The successful installation and first-screen launch validate only the basic Android package/device startup path.
 
 ## Remaining actions
 
-1. Diagnose the APK installation failure using the exact error message/screenshot and confirm the artifact source.
-2. Rebuild or correct the APK if investigation identifies a packaging, signing, SDK or compatibility defect; rerun CI and retest.
-3. After installation succeeds, complete launch, navigation, Wi-Fi, mobile data, Urdu/RTL and restart checks on the Redmi Note 13.
-4. Execute Pakistan-focused network/operator, Android compatibility, localization, privacy and content-safety validation with named tester, date, environment and evidence.
-5. Project owner to decide whether the repository should remain public or become private. No visibility change has been made.
-6. Review the risk register and acceptance evidence; record formal CEO acceptance.
+1. Ask tester to complete restart, Wi-Fi and mobile-data observations, and check whether the white startup screen is consistent on repeated launches.
+2. Review Urdu/RTL only to the extent supported by the current shell; full localization functionality is not implemented yet.
+3. Execute Pakistan-focused network/operator, Android compatibility, localization, privacy and content-safety validation with named tester, date, environment and evidence.
+4. Project owner to decide whether the repository should remain public or become private. No visibility change has been made.
+5. Review the risk register and acceptance evidence; record formal CEO acceptance.
 
 ## Gate policy
 
-Stage 2 is not authorized until all mandatory Stage 1 evidence is complete and CEO acceptance is recorded. Passing CI does not establish production readiness, legal compliance, regional suitability or physical-device compatibility. The CI-generated Android platform scaffold is ephemeral and is not committed to the repository.
+Stage 2 is not authorized until all mandatory Stage 1 evidence is complete and CEO acceptance is recorded. Passing CI and one successful physical install do not establish production readiness, legal compliance, regional suitability or full product functionality. The CI-generated Android platform scaffold is ephemeral and is not committed to the repository.
