@@ -23,8 +23,10 @@
 | App restart / relaunch | Passed | Tester reports app reopened normally without stopping or crashing |
 | Wi-Fi and mobile-data smoke tests | Passed | Tester reports app behaved normally on both networks |
 | Two-minute stability observation | Passed | No freeze, unexpected close or crash reported |
-| Urdu / RTL localization | Implementation committed; CI and physical-device verification pending | Added Flutter localization delegates, supported English/Urdu locales, Urdu home-screen strings, automatic locale resolution, a language switcher, and RTL-aware directionality. Automated CI run #52801870987 is queued; repeat on Redmi Note 13 after a successful build. |
-| Navigation and interactive flows | Not implemented / not tested | Current HomeScreen is a static scaffold; play icon is decorative and no navigation/feed/player interactions are implemented |
+| Urdu / RTL localization implementation | Committed; automated verification status to be confirmed | English/Urdu locales, localization delegates, translated home-screen strings, automatic locale resolution, in-app language switcher and RTL directionality are implemented. |
+| Urdu system-language physical-device test | Passed (user-reported) | On 2026-12-30, user confirmed that setting Android system language to Urdu switches the app to Urdu and RTL successfully. |
+| In-app language-switch test | Automated test included; physical result not separately reported | Widget test covers language switching; do not infer a separate manual pass. |
+| Navigation and interactive flows | Not implemented / not tested | Current HomeScreen is a basic shell; no feed/player/navigation flows are implemented |
 | Pakistan regional validation | Pending | Pakistan network/operator and Pakistan-specific device/localization/privacy/content-safety validation remain untested |
 | Technical risks documented | Passed as initial register | `docs/risk-register.md` |
 
@@ -40,20 +42,21 @@
 - Wi-Fi: Passed for opening the current shell.
 - Mobile data: Passed for opening the current shell.
 - Stability: Passed for a two-minute observation.
-- Initial Urdu system-language check: app remained in English before localization was added. Localization code is now committed; physical verification is pending.
-- Navigation: Not applicable to current static shell / no product navigation implemented.
-- Evidence: user-supplied HomeScreen screenshot and written test results in conversation dated 2026-12-30.
+- Urdu system-language test after localization implementation: Passed; user reports app switches to Urdu and RTL successfully when Android system language is set to Urdu.
+- Navigation: Not applicable to current shell / no product navigation implemented.
+- Evidence: user-supplied HomeScreen screenshot and written test results in conversation dated 2026-12-30. Urdu/RTL result is a user-reported manual test; no separate screenshot evidence supplied in this update.
 
 ## Scope clarification
 
-The current Flutter client is only a foundation shell. The play-circle icon is static, not a working video player. No video feed, upload, account, profile, messaging, or other social product flows are implemented in this Stage 1 scaffold. A basic language selector and English/Urdu home-screen localization have now been added; full product-wide localization remains future work. The device checks validate installation, initial launch, relaunch, basic network availability while opening the shell, and short-duration stability only; they do not validate video streaming, uploads, backend-connected product workflows or localization.
+The current Flutter client is only a foundation shell. No video feed, upload, account, profile, messaging, or other social product flows are implemented in this Stage 1 scaffold. A basic language selector and English/Urdu home-screen localization are implemented; full product-wide localization remains future work. The device checks validate installation, initial launch, relaunch, basic network availability while opening the shell, short-duration stability and the reported Urdu/RTL behavior only; they do not validate video streaming, uploads, backend-connected product workflows or full localization.
 
 ## Remaining actions
 
-1. Verify localization implementation with CI run #52801870987, then install its ARM64 artifact and repeat Urdu/system-language plus in-app language-switch tests on Redmi Note 13.
-2. Execute Pakistan-focused network/operator, Android compatibility, localization, privacy and content-safety validation with named tester, date, environment and evidence.
-3. Project owner to decide whether the repository should remain public or become private. No visibility change has been made.
-4. Review the risk register and acceptance evidence; record formal CEO acceptance.
+1. Confirm the latest CI run for the localization code and tests; inspect any failures and obtain a successful ARM64 artifact.
+2. Capture/retain a screenshot of the Urdu RTL screen if formal visual evidence is required; separately test the in-app language selector if not already done.
+3. Execute Pakistan-focused network/operator, Android compatibility, localization, privacy and content-safety validation with named tester, date, environment and evidence.
+4. Project owner to decide whether the repository should remain public or become private. No visibility change has been made.
+5. Review the risk register and acceptance evidence; record formal CEO acceptance.
 
 ## Gate policy
 
