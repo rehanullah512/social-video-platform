@@ -181,6 +181,73 @@ class AuthService {
     }
     return Map<String, dynamic>.from(jsonDecode(response.body) as Map);
   }
+  Future<String> getProfileVisibility() async {
+    final response = await _authorized('GET', '/v1/me/privacy');
+    if (response.statusCode != 200) {
+      throw AuthException(_message(response, 'Privacy settings could not be loaded.'));
+    }
+    final data = jsonDecode(response.body) as Map<String, dynamic>;
+    return data['profileVisibility'] as String? ?? 'public';
+  }
+
+  Future<String> setProfileVisibility(String visibility) async {
+    if (!['public', 'private'].contains(visibility)) {
+      throw const AuthException('Choose public or private profile visibility.');
+    }
+    final response = await _authorized('PATCH', '/v1/me/privacy', body: {'profileVisibility': visibility});
+    if (response.statusCode != 200) {
+      throw AuthException(_message(response, 'Privacy settings could not be updated.'));
+    }
+    final data = jsonDecode(response.body) as Map<String, dynamic>;
+    return data['profileVisibility'] as String? ?? visibility;
+  }
+
+  Future<void> setRelationship({
+    required String username,
+    required String kind,
+    required bool enabled,
+  }) async {
+    if (!['blocks', 'mutes'].contains(kind)) {
+      throw const AuthException('Unsupported relationship action.');
+    }
+    final response = await _authorized(
+      enabled ? 'POST' : 'DELETE',
+      '/v1/$kind/${Uri.encodeComponent(username.trim())}',
+    );
+    if (response.statusCode != 200) {
+      throw AuthException(_message(response, 'The action could not be completed.'));
+    }
+  }
+
+  Future<http.Response> _authorized(
+    String method,
+    String path, {
+    Map<String, dynamic>? body,
+  }) async {
+    _ensureConfigured();
+    final token = await _storage.read(key: _tokenKey);
+    if (token == null || token.isEmpty) {
+      throw const AuthException('Your session has expired. Please log in again.');
+    }
+    final headers = <String, String>{
+      'Authorization': 'Bearer $token',
+      if (body != null) 'Content-Type': 'application/json',
+    };
+    final uri = _uri(path);
+    switch (method) {
+      case 'GET':
+        return _client.get(uri, headers: headers).timeout(const Duration(seconds: 15));
+      case 'PATCH':
+        return _client.patch(uri, headers: headers, body: jsonEncode(body)).timeout(const Duration(seconds: 15));
+      case 'POST':
+        return _client.post(uri, headers: headers, body: body == null ? null : jsonEncode(body)).timeout(const Duration(seconds: 15));
+      case 'DELETE':
+        return _client.delete(uri, headers: headers).timeout(const Duration(seconds: 15));
+      default:
+        throw const AuthException('Unsupported request method.');
+    }
+  }
+
   Uri _uri(String path) => Uri.parse('$_baseUrl$path');
 
   void _ensureConfigured() {
