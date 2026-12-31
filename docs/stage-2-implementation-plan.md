@@ -26,10 +26,12 @@ Turn the Stage 1 foundation into a usable, secure creator-first social-video pro
 - [x] Build editable profile management screens and connect them to the authenticated profile API.
 
 ### 2.2 Creator social foundation
-- User profiles, follow/unfollow relationships and privacy settings.
-- Paginated feed API and deterministic chronological baseline before ranking.
-- Block and mute relationships.
-- API-level ownership and visibility enforcement.
+- [x] Public creator profile lookup by username with follower/following counts.
+- [x] Authenticated follow/unfollow endpoints with idempotent persistence and self-follow protection.
+- [ ] Profile privacy settings and visibility enforcement.
+- [ ] Paginated feed API and deterministic chronological baseline before ranking.
+- [ ] Block and mute relationships.
+- [ ] Expand API-level ownership and visibility enforcement across all social resources.
 
 ### 2.3 Media pipeline
 - Define object storage and CDN architecture before selecting a provider.
@@ -60,4 +62,4 @@ Turn the Stage 1 foundation into a usable, secure creator-first social-video pro
 
 ## Current implementation note
 
-The first Stage 2 identity slice is committed: registration, login, authenticated current-user lookup and logout/revocation; password hashes use Node.js scrypt, session tokens are random opaque values and only SHA-256 token hashes are stored. Registration/login have a per-process attempt limiter. Automated integration tests cover the main lifecycle and uniform login failure responses; unknown-account login attempts perform a dummy scrypt verification to reduce account-enumeration timing differences. The Flutter client now has registration/login forms, API calls, secure token storage and session restoration; it requires an API endpoint supplied at build time with `--dart-define=API_BASE_URL=https://...`. These mobile changes are committed but await successful CI and physical-device/API integration tests. The authenticated profile update endpoint and persistence test are also implemented; the mobile editor validates profile fields before submitting. This is an initial development slice, not a beta-ready authentication system: shared rate-limit storage, email verification, password reset, stronger session controls, additional abuse/security tests and independent review remain required.
+The first Stage 2 identity slice is committed: registration, login, authenticated current-user lookup and logout/revocation; password hashes use Node.js scrypt, session tokens are random opaque values and only SHA-256 token hashes are stored. Registration/login have a per-process attempt limiter. Automated integration tests cover the main lifecycle and uniform login failure responses; unknown-account login attempts perform a dummy scrypt verification to reduce account-enumeration timing differences. The Flutter client now has registration/login forms, API calls, secure token storage and session restoration; it requires an API endpoint supplied at build time with `--dart-define=API_BASE_URL=https://...`. The latest authentication/profile mobile source has passed CI analysis, widget tests and ARM64 debug APK build, but still requires a deployed HTTPS API and physical-device account-flow testing. The authenticated profile update endpoint and persistence test are implemented; the mobile editor validates profile fields before submitting. The creator social slice now adds public profile lookup, follower/following counts, authenticated follow/unfollow, idempotent relationship writes and self-follow protection, with PostgreSQL migration and integration tests. The current social slice awaits its own CI result. This remains an early development build, not a beta-ready system: shared rate-limit storage, email verification, password reset, stronger session controls, privacy settings, feed, block/mute, additional abuse/security tests and independent review remain required.
