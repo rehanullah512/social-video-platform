@@ -59,7 +59,9 @@ postsRouter.get("/feed", async (req, res) => {
     const result = await pool.query(
       `SELECT p.id, p.caption, p.visibility, p.created_at,
               u.username, u.display_name,
-              m.id AS media_asset_id, m.duration_ms, m.width, m.height
+              m.id AS media_asset_id, m.duration_ms, m.width, m.height,
+              EXISTS (SELECT 1 FROM post_likes l WHERE l.post_id = p.id AND l.user_id = $1) AS liked_by_viewer,
+              (SELECT COUNT(*)::int FROM post_likes l WHERE l.post_id = p.id) AS like_count
        FROM creator_posts p
        JOIN users u ON u.id = p.owner_id
        JOIN media_assets m ON m.id = p.media_asset_id
