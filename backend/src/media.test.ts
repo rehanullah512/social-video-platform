@@ -34,6 +34,10 @@ describe("private media upload API", () => {
     const status = await request(app).get("/v1/media/not-a-uuid")
       .set("Authorization", `Bearer ${token}`);
     expect(status.status).toBe(400);
+    const playback = await request(app).get(`/v1/media/${randomUUID()}/playback`)
+      .set("Authorization", `Bearer ${token}`);
+    expect(playback.status).toBe(503);
+    expect(playback.body.error.code).toBe("MEDIA_STORAGE_NOT_CONFIGURED");
   });
 
   it("fails closed when no private object storage is configured", async () => {
