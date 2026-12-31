@@ -109,3 +109,81 @@ reportsRouter.post("/moderation/reports/:reportId/appeal", requireSession, async
     return res.status(503).json({ error: { code: "APPEAL_UNAVAILABLE", message: "Appeal could not be submitted." } });
   }
 });
+
+
+reportsRouter.post("/reports/posts/:postId", requireSession, async (req, res) => {
+  const id = z.string().uuid().safeParse(req.params.postId);
+  const parsed = reportSchema.safeParse(req.body);
+  if (!id.success || !parsed.success) return res.status(400).json({ error: { code: "VALIDATION_ERROR", message: "Check the post id, report category and details." } });
+  try {
+    const post = await pool.query("SELECT id, owner_id FROM creator_posts WHERE id = $1 AND status = 'published'", [id.data]);
+    if (!post.rowCount) return res.status(404).json({ error: { code: "POST_NOT_FOUND", message: "Post not found." } });
+    if (post.rows[0].owner_id === res.locals.user.id) return res.status(400).json({ error: { code: "SELF_REPORT_NOT_ALLOWED", message: "You cannot report your own post." } });
+    const result = await pool.query(
+      "INSERT INTO content_reports (reporter_id, post_id, category, details) VALUES ($1, $2, $3, $4) ON CONFLICT (reporter_id, post_id) DO NOTHING RETURNING id, status, created_at",
+      [res.locals.user.id, id.data, parsed.data.category, parsed.data.details]
+    );
+    if (!result.rowCount) return res.status(409).json({ error: { code: "DUPLICATE_REPORT", message: "You have already reported this post." } });
+    return res.status(201).json({ report: result.rows[0] });
+  } catch {
+    return res.status(503).json({ error: { code: "CONTENT_REPORT_UNAVAILABLE", message: "Post report could not be submitted." } });
+  }
+});
+
+reportsRouter.get("/moderation/content-reports", requireSession, async (_req, res) => {
+  if (!["moderator", "admin"].includes(res.locals.user.account_role)) {
+    return res.status(403).json({ error: { code: "MODERATOR_REQUIRED", message: "Moderator access is required." } });
+  }
+  try {
+    const result = await pool.query(
+      `SELECT r.id, r.category, r.details, r.status, r.created_at,
+              reporter.username AS reporter_username, owner.username AS owner_username,
+              p.caption, p.id AS post_id
+       FROM content_reports r
+       JOIN users reporter ON reporter.id = r.reporter_id
+       JOIN creator_posts p ON p.id = r.post_id
+       JOIN users owner ON owner.id = p.owner_id
+       WHERE r.status IN ('pending', 'under_review')
+       ORDER BY r.created_at ASC
+       LIMIT 100`
+    );
+    return res.status(200).json({ reports: result.rows });
+  } catch {
+    return res.status(503).json({ error: { code: "CONTENT_QUEUE_UNAVAILABLE", message: "Content moderation queue is unavailable." } });
+  }
+});
+
+reportsRouter.patch("/moderation/content-reports/:reportId", requireSession, async (req, res) => {
+  if (!["moderator", "admin"].includes(res.locals.user.account_role)) {
+    return res.status(403).json({ error: { code: "MODERATOR_REQUIRED", message: "Moderator access is required." } });
+  }
+  const id = z.string().uuid().safeParse(req.params.reportId);
+  const parsed = statusSchema.safeParse(req.body);
+  if (!id.success || !parsed.success) return res.status(400).json({ error: { code: "VALIDATION_ERROR", message: "Invalid content report update." } });
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    const updated = await client.query(
+      "UPDATE content_reports SET status = $1, updated_at = NOW() WHERE id = $2 RETURNING id, post_id, status",
+      [parsed.data.status, id.data]
+    );
+    if (!updated.rowCount) {
+      await client.query("ROLLBACK");
+      return res.status(404).json({ error: { code: "REPORT_NOT_FOUND", message: "Content report not found." } });
+    }
+    if (parsed.data.status === "actioned") {
+      await client.query("UPDATE creator_posts SET status = 'removed', updated_at = NOW() WHERE id = $1", [updated.rows[0].post_id]);
+    }
+    await client.query(
+      "INSERT INTO content_moderation_events (content_report_id, actor_user_id, event_type, reason) VALUES ($1, $2, $3, $4)",
+      [id.data, res.locals.user.id, parsed.data.status, parsed.data.reason]
+    );
+    await client.query("COMMIT");
+    return res.status(200).json({ report: { id: updated.rows[0].id, status: updated.rows[0].status } });
+  } catch {
+    await client.query("ROLLBACK");
+    return res.status(503).json({ error: { code: "CONTENT_REPORT_UPDATE_UNAVAILABLE", message: "Content report could not be updated." } });
+  } finally {
+    client.release();
+  }
+});
