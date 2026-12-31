@@ -1,0 +1,48 @@
+import { randomUUID } from "node:crypto";
+import { afterAll, describe, expect, it } from "vitest";
+import request from "supertest";
+import { app } from "./app";
+import { pool } from "./db/pool";
+
+const email = `stage2-${randomUUID()}@example.test`;
+
+describe("authentication API", () => {
+  const password = "Stage2-Strong-Test-Password-2026";
+
+  it("registers, logs in, reads the current user and revokes the session", async () => {
+    const registration = await request(app).post("/v1/auth/register").send({
+      email,
+      username: `user_${randomUUID().replace(/-/g, "").slice(0, 12)}`,
+      displayName: "Stage 2 Test",
+      password
+    });
+    expect(registration.status).toBe(201);
+    expect(registration.body.user.email).toBe(email);
+    expect(registration.body.user).not.toHaveProperty("password_hash");
+
+    const login = await request(app).post("/v1/auth/login").send({ email, password });
+    expect(login.status).toBe(200);
+    expect(typeof login.body.token).toBe("string");
+    expect(login.body.token.length).toBeGreaterThanOrEqual(40);
+
+    const me = await request(app).get("/v1/auth/me").set("Authorization", `Bearer ${login.body.token}`);
+    expect(me.status).toBe(200);
+    expect(me.body.user.email).toBe(email);
+
+    const logout = await request(app).post("/v1/auth/logout").set("Authorization", `Bearer ${login.body.token}`);
+    expect(logout.status).toBe(204);
+
+    const afterLogout = await request(app).get("/v1/auth/me").set("Authorization", `Bearer ${login.body.token}`);
+    expect(afterLogout.status).toBe(401);
+  });
+
+  it("rejects a weak password before database access", async () => {
+    const response = await request(app).post("/v1/auth/register").send({ email, password: "weak" });
+    expect(response.status).toBe(400);
+  });
+});
+
+afterAll(async () => {
+  await pool.query("DELETE FROM users WHERE email = $1", [email]);
+  await pool.end();
+});
