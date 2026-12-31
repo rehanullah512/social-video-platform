@@ -1,0 +1,69 @@
+import { Router } from "express";
+import { z } from "zod";
+import { pool } from "../db/pool";
+import { requireSession } from "../middleware/require-session";
+
+export const usersRouter = Router();
+const usernameSchema = z.string().min(3).max(30).regex(/^[a-zA-Z0-9_.]+$/);
+
+usersRouter.get("/:username", async (req, res) => {
+  const parsed = usernameSchema.safeParse(req.params.username);
+  if (!parsed.success) return res.status(400).json({ error: { code: "INVALID_USERNAME", message: "Username is invalid." } });
+  try {
+    const result = await pool.query(
+      `SELECT u.id, u.username, u.display_name, u.created_at,
+              (SELECT COUNT(*)::int FROM user_follows f WHERE f.following_id = u.id) AS follower_count,
+              (SELECT COUNT(*)::int FROM user_follows f WHERE f.follower_id = u.id) AS following_count
+       FROM users u
+       WHERE lower(u.username) = lower($1)
+       LIMIT 1`,
+      [parsed.data]
+    );
+    if (!result.rowCount) return res.status(404).json({ error: { code: "USER_NOT_FOUND", message: "Creator not found." } });
+    return res.status(200).json({ user: result.rows[0] });
+  } catch {
+    return res.status(503).json({ error: { code: "PROFILE_UNAVAILABLE", message: "Creator profile is temporarily unavailable." } });
+  }
+});
+
+usersRouter.post("/:username/follow", requireSession, async (req, res) => {
+  const parsed = usernameSchema.safeParse(req.params.username);
+  if (!parsed.success) return res.status(400).json({ error: { code: "INVALID_USERNAME", message: "Username is invalid." } });
+  try {
+    const target = await pool.query("SELECT id FROM users WHERE lower(username) = lower($1) LIMIT 1", [parsed.data]);
+    if (!target.rowCount) return res.status(404).json({ error: { code: "USER_NOT_FOUND", message: "Creator not found." } });
+    const targetId = target.rows[0].id as string;
+    const followerId = res.locals.user.id as string;
+    if (targetId === followerId) return res.status(400).json({ error: { code: "SELF_FOLLOW_NOT_ALLOWED", message: "You cannot follow your own account." } });
+    await pool.query(
+      "INSERT INTO user_follows (follower_id, following_id) VALUES ($1, $2) ON CONFLICT (follower_id, following_id) DO NOTHING",
+      [followerId, targetId]
+    );
+    const counts = await pool.query(
+      "SELECT COUNT(*)::int AS follower_count FROM user_follows WHERE following_id = $1",
+      [targetId]
+    );
+    return res.status(200).json({ following: true, followerCount: counts.rows[0].follower_count });
+  } catch {
+    return res.status(503).json({ error: { code: "FOLLOW_UNAVAILABLE", message: "Follow action is temporarily unavailable." } });
+  }
+});
+
+usersRouter.delete("/:username/follow", requireSession, async (req, res) => {
+  const parsed = usernameSchema.safeParse(req.params.username);
+  if (!parsed.success) return res.status(400).json({ error: { code: "INVALID_USERNAME", message: "Username is invalid." } });
+  try {
+    const target = await pool.query("SELECT id FROM users WHERE lower(username) = lower($1) LIMIT 1", [parsed.data]);
+    if (!target.rowCount) return res.status(404).json({ error: { code: "USER_NOT_FOUND", message: "Creator not found." } });
+    const targetId = target.rows[0].id as string;
+    const followerId = res.locals.user.id as string;
+    await pool.query("DELETE FROM user_follows WHERE follower_id = $1 AND following_id = $2", [followerId, targetId]);
+    const counts = await pool.query(
+      "SELECT COUNT(*)::int AS follower_count FROM user_follows WHERE following_id = $1",
+      [targetId]
+    );
+    return res.status(200).json({ following: false, followerCount: counts.rows[0].follower_count });
+  } catch {
+    return res.status(503).json({ error: { code: "UNFOLLOW_UNAVAILABLE", message: "Unfollow action is temporarily unavailable." } });
+  }
+});
