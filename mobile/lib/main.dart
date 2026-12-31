@@ -5,6 +5,7 @@ import 'auth_service.dart';
 import 'profile_screen.dart';
 import 'creator_discovery_screen.dart';
 import 'privacy_settings_screen.dart';
+import 'feed_screen.dart';
 
 void main() => runApp(const SocialVideoPlatformApp());
 
@@ -181,6 +182,14 @@ class HomeScreen extends StatelessWidget {
                     onPressed: () => _openProfile(context),
                     icon: const Icon(Icons.edit_outlined),
                     label: const Text('Edit profile'),
+                  ),
+                  const SizedBox(height: 8),
+                  OutlinedButton.icon(
+                    onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                      builder: (_) => FeedScreen(auth: auth),
+                    )),
+                    icon: const Icon(Icons.play_circle_outline),
+                    label: const Text('Open video feed'),
                   ),
                   const SizedBox(height: 8),
                   OutlinedButton.icon(
