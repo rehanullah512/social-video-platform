@@ -138,8 +138,14 @@ class AuthService {
 
   Future<Map<String, dynamic>> getCreatorProfile(String username) async {
     _ensureConfigured();
+    final token = await _storage.read(key: _tokenKey);
     final response = await _client
-        .get(_uri('/v1/users/${Uri.encodeComponent(username.trim())}'))
+        .get(
+          _uri('/v1/users/${Uri.encodeComponent(username.trim())}'),
+          headers: {
+            if (token != null && token.isNotEmpty) 'Authorization': 'Bearer $token',
+          },
+        )
         .timeout(const Duration(seconds: 15));
     if (response.statusCode != 200) {
       throw AuthException(_message(response, 'Creator profile could not be found.'));
