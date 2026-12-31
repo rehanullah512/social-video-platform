@@ -29,6 +29,14 @@ describe("authentication API", () => {
     expect(me.status).toBe(200);
     expect(me.body.user.email).toBe(email);
 
+    const accountExport = await request(app)
+      .get("/v1/account/export")
+      .set("Authorization", `Bearer ${login.body.token}`);
+    expect(accountExport.status).toBe(200);
+    expect(accountExport.body.profile.email).toBe(email);
+    expect(accountExport.body.profile).not.toHaveProperty("password_hash");
+    expect(accountExport.body).not.toHaveProperty("token");
+
     const profile = await request(app)
       .patch("/v1/auth/me")
       .set("Authorization", `Bearer ${login.body.token}`)
