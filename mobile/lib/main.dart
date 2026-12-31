@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'auth_service.dart';
+import 'profile_screen.dart';
 
 void main() => runApp(const SocialVideoPlatformApp());
 
@@ -174,6 +175,12 @@ class HomeScreen extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 12),
+                  OutlinedButton.icon(
+                    onPressed: () => _openProfile(context),
+                    icon: const Icon(Icons.edit_outlined),
+                    label: const Text('Edit profile'),
+                  ),
+                  const SizedBox(height: 8),
                   FilledButton.tonalIcon(
                     onPressed: onLogout,
                     icon: const Icon(Icons.logout),
@@ -207,6 +214,16 @@ class HomeScreen extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  void _openProfile(BuildContext context) {
+    Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (_) => ProfileScreen(
+        auth: auth,
+        user: user!,
+        onUpdated: onAuthenticated,
+      ),
+    ));
   }
 
   void _openAuth(BuildContext context, {required bool register}) {
