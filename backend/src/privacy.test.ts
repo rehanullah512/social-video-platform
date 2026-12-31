@@ -46,6 +46,12 @@ describe("privacy and relationship controls", () => {
     const block = await request(app).post(`/v1/blocks/${otherUsername}`).set(auth);
     expect(block.status).toBe(200);
     expect(block.body.blocked).toBe(true);
+    const blockedFollow = await request(app).post(`/v1/users/${ownerUsername}/follow`)
+      .set("Authorization", `Bearer ${otherToken}`);
+    expect(blockedFollow.status).toBe(404);
+    const blockedProfile = await request(app).get(`/v1/users/${ownerUsername}`)
+      .set("Authorization", `Bearer ${otherToken}`);
+    expect(blockedProfile.status).toBe(404);
     const unblock = await request(app).delete(`/v1/blocks/${otherUsername}`).set(auth);
     expect(unblock.status).toBe(200);
     expect(unblock.body.blocked).toBe(false);
