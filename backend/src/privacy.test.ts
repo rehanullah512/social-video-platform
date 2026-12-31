@@ -29,6 +29,20 @@ describe("privacy and relationship controls", () => {
     const readPrivacy = await request(app).get("/v1/me/privacy").set(auth);
     expect(readPrivacy.body.profileVisibility).toBe("private");
 
+    const anonymousProfile = await request(app).get(`/v1/users/${ownerUsername}`);
+    expect(anonymousProfile.status).toBe(403);
+    const otherLogin = await request(app).post("/v1/auth/login").send({ email: otherEmail, password });
+    const otherToken = otherLogin.body.token as string;
+    const otherProfile = await request(app).get(`/v1/users/${ownerUsername}`)
+      .set("Authorization", `Bearer ${otherToken}`);
+    expect(otherProfile.status).toBe(403);
+    const followPrivate = await request(app).post(`/v1/users/${ownerUsername}/follow`)
+      .set("Authorization", `Bearer ${otherToken}`);
+    expect(followPrivate.status).toBe(200);
+    const followedProfile = await request(app).get(`/v1/users/${ownerUsername}`)
+      .set("Authorization", `Bearer ${otherToken}`);
+    expect(followedProfile.status).toBe(200);
+
     const block = await request(app).post(`/v1/blocks/${otherUsername}`).set(auth);
     expect(block.status).toBe(200);
     expect(block.body.blocked).toBe(true);
