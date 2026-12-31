@@ -1,7 +1,7 @@
 CREATE TABLE IF NOT EXISTS creator_posts (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   owner_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-  media_asset_id UUID NOT NULL REFERENCES media_assets(id) ON DELETE RESTRICT,
+  media_asset_id UUID NOT NULL REFERENCES media_assets(id) ON DELETE CASCADE,
   caption TEXT NOT NULL DEFAULT '' CHECK (char_length(caption) <= 2200),
   visibility TEXT NOT NULL DEFAULT 'public' CHECK (visibility IN ('public', 'followers', 'private')),
   status TEXT NOT NULL DEFAULT 'published' CHECK (status IN ('draft', 'published', 'removed')),
