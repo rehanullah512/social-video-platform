@@ -37,6 +37,8 @@ function verifyPassword(password: string, encoded: string): boolean {
   }
 }
 
+const DUMMY_PASSWORD_HASH = hashPassword(randomBytes(32).toString("hex"));
+
 function tokenHash(token: string): string {
   return createHash("sha256").update(token).digest("hex");
 }
@@ -97,7 +99,9 @@ authRouter.post("/login", authAttemptLimiter, async (req, res) => {
       [parsed.data.email.toLowerCase()]
     );
     const user = result.rows[0];
-    if (!user || typeof user.password_hash !== "string" || !verifyPassword(parsed.data.password, user.password_hash)) {
+    const storedHash = typeof user?.password_hash === "string" ? user.password_hash : DUMMY_PASSWORD_HASH;
+    const passwordValid = verifyPassword(parsed.data.password, storedHash);
+    if (!user || !passwordValid) {
       return res.status(401).json({ error: { code: "INVALID_CREDENTIALS", message: "Email or password is incorrect." } });
     }
     const token = randomBytes(32).toString("base64url");
