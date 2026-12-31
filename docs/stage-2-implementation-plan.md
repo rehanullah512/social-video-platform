@@ -1,0 +1,55 @@
+# Stage 2 — Core Product Implementation Plan
+
+**Status: Authorized — CEO decision recorded 2026-12-31**
+**Architecture:** Flutter Android-first client; Node.js 22+ / TypeScript / Express API; PostgreSQL 16+.
+**Release approach:** Internal development, controlled testing, then closed beta. No public launch without release-gate approval.
+
+## Objective
+
+Turn the Stage 1 foundation into a usable, secure creator-first social-video product through small, testable vertical slices. Keep backend business rules authoritative; never trust the mobile client for permissions, ownership or security-sensitive state.
+
+## Workstreams and delivery sequence
+
+### 2.1 Identity, sessions and profiles
+- Design registration, login, logout, refresh/revocation and password-reset flows.
+- Store passwords using a current adaptive password hash; never store plaintext passwords.
+- Implement server-side validation, account uniqueness, session expiry and authorization.
+- Add profile read/update endpoints and ownership tests.
+- Add Flutter authentication and profile screens only after API contracts are stable.
+
+### 2.2 Creator social foundation
+- User profiles, follow/unfollow relationships and privacy settings.
+- Paginated feed API and deterministic chronological baseline before ranking.
+- Block and mute relationships.
+- API-level ownership and visibility enforcement.
+
+### 2.3 Media pipeline
+- Define object storage and CDN architecture before selecting a provider.
+- Implement signed upload initiation, file-size/type limits and upload state tracking.
+- Quarantine and validate untrusted media; isolate transcoding from the API.
+- Store media metadata and processing status; never expose private storage credentials.
+
+### 2.4 Safety, privacy and operations
+- Report/block flows, moderation queues, audit events, enforcement and appeals.
+- Privacy notice, consent records where needed, retention and deletion workflows.
+- Data export/deletion design, backup/restore drills, monitoring and incident runbooks.
+- Complete threat model and qualified legal/privacy review before closed beta.
+
+### 2.5 Beta readiness
+- End-to-end tests on supported Android devices and Pakistan networks.
+- Load, abuse, security and recovery tests.
+- Moderation staffing and escalation readiness.
+- CEO release review and explicit closed-beta authorization.
+
+## Engineering acceptance rules
+
+- Each vertical slice includes API validation, authorization, automated tests, migration and documentation.
+- Database changes are versioned SQL migrations.
+- Secrets remain outside source control and mobile binaries.
+- CI must pass for every source change.
+- No production credentials or real user data in development fixtures.
+- Do not mark a feature complete based only on UI presence; require working backend behavior and tests.
+
+## Immediate first milestone
+
+Begin with **2.1 Identity and profile foundation**: settle the authentication/session design, add the database migration, implement tested API endpoints, then connect the Flutter screens. Security and privacy controls are built into this milestone rather than postponed.
