@@ -61,6 +61,11 @@ usersRouter.get("/:username/follow", requireSession, async (req, res) => {
   try {
     const target = await pool.query("SELECT id FROM users WHERE lower(username) = lower($1) LIMIT 1", [parsed.data]);
     if (!target.rowCount) return res.status(404).json({ error: { code: "USER_NOT_FOUND", message: "Creator not found." } });
+    const blocked = await pool.query(
+      "SELECT 1 FROM user_blocks WHERE (blocker_id = $1 AND blocked_id = $2) OR (blocker_id = $2 AND blocked_id = $1) LIMIT 1",
+      [res.locals.user.id, target.rows[0].id]
+    );
+    if (blocked.rowCount) return res.status(404).json({ error: { code: "USER_NOT_FOUND", message: "Creator not found." } });
     const result = await pool.query(
       "SELECT 1 FROM user_follows WHERE follower_id = $1 AND following_id = $2",
       [res.locals.user.id, target.rows[0].id]
@@ -80,6 +85,11 @@ usersRouter.post("/:username/follow", requireSession, async (req, res) => {
     const targetId = target.rows[0].id as string;
     const followerId = res.locals.user.id as string;
     if (targetId === followerId) return res.status(400).json({ error: { code: "SELF_FOLLOW_NOT_ALLOWED", message: "You cannot follow your own account." } });
+    const blocked = await pool.query(
+      "SELECT 1 FROM user_blocks WHERE (blocker_id = $1 AND blocked_id = $2) OR (blocker_id = $2 AND blocked_id = $1) LIMIT 1",
+      [followerId, targetId]
+    );
+    if (blocked.rowCount) return res.status(404).json({ error: { code: "USER_NOT_FOUND", message: "Creator not found." } });
     await pool.query(
       "INSERT INTO user_follows (follower_id, following_id) VALUES ($1, $2) ON CONFLICT (follower_id, following_id) DO NOTHING",
       [followerId, targetId]
