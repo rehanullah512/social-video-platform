@@ -93,6 +93,34 @@ class AuthService {
     }
   }
 
+  Future<Map<String, dynamic>> updateProfile({
+    String? username,
+    String? displayName,
+  }) async {
+    _ensureConfigured();
+    final token = await _storage.read(key: _tokenKey);
+    if (token == null || token.isEmpty) {
+      throw const AuthException('Your session has expired. Please log in again.');
+    }
+    final payload = <String, dynamic>{
+      if (username != null) 'username': username.trim(),
+      if (displayName != null) 'displayName': displayName.trim(),
+    };
+    final response = await _client
+        .patch(_uri('/v1/auth/me'),
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': 'Bearer $token',
+            },
+            body: jsonEncode(payload))
+        .timeout(const Duration(seconds: 15));
+    if (response.statusCode != 200) {
+      throw AuthException(_message(response, 'Profile update failed. Please try again.'));
+    }
+    final data = jsonDecode(response.body) as Map<String, dynamic>;
+    return Map<String, dynamic>.from(data['user'] as Map);
+  }
+
   Future<void> logout() async {
     final token = await _storage.read(key: _tokenKey);
     if (token != null && isConfigured) {
