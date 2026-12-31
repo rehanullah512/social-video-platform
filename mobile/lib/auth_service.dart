@@ -217,6 +217,21 @@ class AuthService {
     return Map<String, dynamic>.from(jsonDecode(response.body) as Map);
   }
 
+  Future<void> reportPost({
+    required String postId,
+    required String category,
+    required String details,
+  }) async {
+    final response = await _authorized(
+      'POST',
+      '/v1/reports/posts/${Uri.encodeComponent(postId)}',
+      body: {'category': category, 'details': details},
+    );
+    if (response.statusCode != 201) {
+      throw AuthException(_message(response, 'Post report could not be submitted.'));
+    }
+  }
+
   Future<String> getProfileVisibility() async {
     final response = await _authorized('GET', '/v1/me/privacy');
     if (response.statusCode != 200) {
