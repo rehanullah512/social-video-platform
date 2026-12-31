@@ -26,6 +26,22 @@ usersRouter.get("/:username", async (req, res) => {
   }
 });
 
+usersRouter.get("/:username/follow", requireSession, async (req, res) => {
+  const parsed = usernameSchema.safeParse(req.params.username);
+  if (!parsed.success) return res.status(400).json({ error: { code: "INVALID_USERNAME", message: "Username is invalid." } });
+  try {
+    const target = await pool.query("SELECT id FROM users WHERE lower(username) = lower($1) LIMIT 1", [parsed.data]);
+    if (!target.rowCount) return res.status(404).json({ error: { code: "USER_NOT_FOUND", message: "Creator not found." } });
+    const result = await pool.query(
+      "SELECT 1 FROM user_follows WHERE follower_id = $1 AND following_id = $2",
+      [res.locals.user.id, target.rows[0].id]
+    );
+    return res.status(200).json({ following: result.rowCount === 1 });
+  } catch {
+    return res.status(503).json({ error: { code: "FOLLOW_STATUS_UNAVAILABLE", message: "Follow status is temporarily unavailable." } });
+  }
+});
+
 usersRouter.post("/:username/follow", requireSession, async (req, res) => {
   const parsed = usernameSchema.safeParse(req.params.username);
   if (!parsed.success) return res.status(400).json({ error: { code: "INVALID_USERNAME", message: "Username is invalid." } });
