@@ -4,6 +4,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'auth_service.dart';
 import 'profile_screen.dart';
 import 'creator_discovery_screen.dart';
+import 'privacy_settings_screen.dart';
 
 void main() => runApp(const SocialVideoPlatformApp());
 
@@ -188,6 +189,14 @@ class HomeScreen extends StatelessWidget {
                     )),
                     icon: const Icon(Icons.people_alt_outlined),
                     label: const Text('Discover creators'),
+                  ),
+                  const SizedBox(height: 8),
+                  OutlinedButton.icon(
+                    onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                      builder: (_) => PrivacySettingsScreen(auth: auth),
+                    )),
+                    icon: const Icon(Icons.shield_outlined),
+                    label: const Text('Privacy and safety'),
                   ),
                   const SizedBox(height: 8),
                   FilledButton.tonalIcon(
