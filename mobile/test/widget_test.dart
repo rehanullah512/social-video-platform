@@ -3,11 +3,15 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:social_video_platform/main.dart';
 
 void main() {
-  testWidgets('shows the English home screen by default', (tester) async {
+  testWidgets('shows the English home screen and account entry points', (tester) async {
     await tester.pumpWidget(const SocialVideoPlatformApp());
+    await tester.pumpAndSettle();
+
     expect(find.text('Social Video Platform'), findsOneWidget);
     expect(find.text('Create. Share. Connect.'), findsOneWidget);
     expect(find.text('Language: English'), findsOneWidget);
+    expect(find.text('Log in'), findsOneWidget);
+    expect(find.text('Create account'), findsOneWidget);
   });
 
   testWidgets('renders Urdu strings and right-to-left direction', (tester) async {
@@ -27,10 +31,40 @@ void main() {
 
   testWidgets('allows switching from English to Urdu', (tester) async {
     await tester.pumpWidget(const SocialVideoPlatformApp());
+    await tester.pumpAndSettle();
     await tester.tap(find.byIcon(Icons.language));
     await tester.pumpAndSettle();
     await tester.tap(find.text('اردو'));
     await tester.pumpAndSettle();
     expect(find.text('سوشل ویڈیو پلیٹ فارم'), findsOneWidget);
+  });
+
+  testWidgets('opens registration and validates required fields', (tester) async {
+    await tester.pumpWidget(const SocialVideoPlatformApp());
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(OutlinedButton, 'Create account'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Create your account'), findsOneWidget);
+    await tester.tap(find.widgetWithText(FilledButton, 'Create account'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('This field is required.'), findsNWidgets(2));
+    expect(find.text('Password must be 12–128 characters.'), findsNothing);
+  });
+
+  testWidgets('login form rejects invalid email and short password', (tester) async {
+    await tester.pumpWidget(const SocialVideoPlatformApp());
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Log in'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.widgetWithText(TextFormField, 'Email address'), 'not-an-email');
+    await tester.enterText(find.widgetWithText(TextFormField, 'Password'), 'short');
+    await tester.tap(find.widgetWithText(FilledButton, 'Log in'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Enter a valid email address.'), findsOneWidget);
+    expect(find.text('Password must be 12–128 characters.'), findsOneWidget);
   });
 }
