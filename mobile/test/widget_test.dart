@@ -4,6 +4,7 @@ import 'package:social_video_platform/auth_service.dart';
 import 'package:social_video_platform/main.dart';
 import 'package:social_video_platform/profile_screen.dart';
 import 'package:social_video_platform/creator_discovery_screen.dart';
+import 'package:social_video_platform/privacy_settings_screen.dart';
 
 void main() {
   testWidgets('shows the English home screen and account entry points', (tester) async {
@@ -79,6 +80,22 @@ void main() {
 
     await tester.enterText(find.byType(TextField), 'invalid username');
     await tester.tap(find.widgetWithText(FilledButton, 'Search'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('Enter a valid username (3–30 letters, numbers, dots or underscores).'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('privacy screen validates block and mute usernames', (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      home: PrivacySettingsScreen(auth: AuthService()),
+    ));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField), 'bad username');
+    await tester.tap(find.widgetWithText(OutlinedButton, 'Block'));
     await tester.pumpAndSettle();
 
     expect(
