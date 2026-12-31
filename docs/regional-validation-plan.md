@@ -19,7 +19,7 @@ Target market: Pakistan-first. Regional validation is a release gate; results be
 ## Pakistan regional test report (user-reported)
 
 - Confirmation received: 2026-12-31.
-- Test location: Pakistan; exact city/region not supplied.
+- Test location: Batkhela, Khyber Pakhtunkhwa, Pakistan.
 - Tester identity/role: Not supplied.
 - Device: Tecno Spark 20C.
 - Model: Tecno BG7.
@@ -29,7 +29,7 @@ Target market: Pakistan-first. Regional validation is a release gate; results be
 - Freezing/stability checks: User reports passed; duration and detailed observations not supplied.
 - LTR layout test: User reports passed.
 - Evidence available in this record: user's written confirmations in conversation dated 2026-12-31.
-- Screenshots, logs, exact test date, city/region and test duration: Not yet supplied.
+- Screenshots, logs, exact test date and test duration: Not yet supplied.
 
 ## Recorded preliminary Saudi device test
 
