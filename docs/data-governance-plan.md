@@ -25,6 +25,13 @@
 - Security and moderation audit records: retain under a defined, counsel-reviewed schedule; restrict access.
 - Backups: expire under an approved rolling retention schedule; deleted data may remain in encrypted backups until backup expiry, with restoration controls preventing deleted accounts from being reintroduced.
 
+## Versioned notice and consent implementation
+
+- PostgreSQL stores notice versions and a content hash, plus per-user acknowledgement, terms acceptance and optional marketing choices.
+- Authenticated API endpoints read the current notice version and record/read consent history.
+- The seeded `draft-2026-12-31` record is a placeholder only; it is explicitly marked as draft and must not be presented as a final legal policy or used to represent completed consent.
+- Consent history is included in the account export.
+
 ## User controls required before beta
 
 - Provide an understandable privacy notice and versioned acceptance records.
