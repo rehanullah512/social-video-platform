@@ -17,7 +17,6 @@ Turn the Stage 1 foundation into a usable, secure creator-first social-video pro
 - [x] Implement authenticated current-user lookup and session revocation.
 - [x] Add initial authentication integration tests.
 - [x] Use a dummy scrypt verification for unknown accounts and test uniform login failure responses.
-- [x] Add per-process rate limiting to registration and login attempts.
 - [x] Replace process-local rate-limit storage with shared PostgreSQL IP/account buckets and 15-minute windows.
 - [ ] Add email verification, password reset and stronger session lifecycle controls.
 - [ ] Add security tests for brute force, expiry, concurrency and token leakage.
@@ -36,7 +35,7 @@ Turn the Stage 1 foundation into a usable, secure creator-first social-video pro
 - [x] Authenticated keyset-paginated chronological feed with public/follower/private visibility, block and mute filtering.
 - [x] Flutter feed UI with video playback cards, likes, pagination and post reporting.
 - [x] Post creation restricted to owned media assets in ready state; idempotent like/unlike endpoints enforce post visibility.
-- [x] Block and mute relationships (API and database foundation; feed filtering integration remains pending).
+- [x] Block and mute relationships with feed filtering and authorization enforcement.
 - [ ] Expand API-level ownership and visibility enforcement across all social resources.
 
 ### 2.3 Media pipeline
