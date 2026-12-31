@@ -148,6 +148,21 @@ class AuthService {
     return Map<String, dynamic>.from(data['user'] as Map);
   }
 
+  Future<bool> getFollowStatus(String username) async {
+    _ensureConfigured();
+    final token = await _storage.read(key: _tokenKey);
+    if (token == null || token.isEmpty) {
+      throw const AuthException('Your session has expired. Please log in again.');
+    }
+    final response = await _client
+        .get(_uri('/v1/users/${Uri.encodeComponent(username.trim())}/follow'), headers: {'Authorization': 'Bearer $token'})
+        .timeout(const Duration(seconds: 15));
+    if (response.statusCode != 200) {
+      throw AuthException(_message(response, 'Follow status could not be loaded.'));
+    }
+    final data = jsonDecode(response.body) as Map<String, dynamic>;
+    return data['following'] == true;
+  }
   Future<Map<String, dynamic>> setFollowing({
     required String username,
     required bool follow,
