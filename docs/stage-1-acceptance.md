@@ -25,9 +25,9 @@
 | Saudi two-minute stability observation | Passed | No freeze, unexpected close or crash reported |
 | Urdu / RTL localization implementation | Committed and CI-verified | English/Urdu locales, localization delegates, translated home-screen strings, automatic locale resolution, in-app language switcher and RTL directionality; CI run #52801906462 |
 | Urdu system-language physical-device test | Passed (user-reported) | User confirmed app switches to Urdu and RTL when Android system language is set to Urdu. |
-| Pakistan network testing | Passed (user-reported; test metadata pending) | User reports Pakistan-based network tests completed successfully. Operators, device, test date and detailed measurements not supplied yet. |
-| Pakistan stability / freezing test | Passed (user-reported; test metadata pending) | User reports no freezing or stability issues during Pakistan-based testing. Duration and device details not supplied yet. |
-| Pakistan LTR layout test | Passed (user-reported; test metadata pending) | User reports LTR layout test passed. Screenshot/device details not supplied yet. |
+| Pakistan network testing | Passed (user-reported) | Test device: Tecno Spark 20C, model BG7, Android 13; operator: Zong. User reports Pakistan network checks passed. Exact test date and connection conditions not supplied. |
+| Pakistan stability / freezing test | Passed (user-reported) | User reports no freezing or stability issues on Tecno Spark 20C (BG7), Android 13. Test duration not supplied. |
+| Pakistan LTR layout test | Passed (user-reported) | User reports LTR layout test passed on Tecno Spark 20C (BG7), Android 13. |
 | Pakistan regional validation overall | Partial; selected tests passed | Network, stability and LTR checks reported passed. Privacy, data handling, content safety and remaining regional checks are still open. |
 | Navigation and interactive flows | Not implemented / not tested | Current HomeScreen is a basic shell; no feed/player/navigation flows are implemented |
 | Technical risks documented | Passed as initial register | `docs/risk-register.md` |
@@ -47,15 +47,17 @@
 - Evidence: written test results in conversation dated 2026-12-30; no Urdu screenshot supplied in the confirmation.
 
 ### Pakistan regional test report
-- Date: Reported by user on 2026-12-31; exact test date not yet supplied.
-- Test location: Pakistan; city/region not yet supplied.
-- Tester: Not yet identified in the formal record.
-- Device and Android version: Not yet supplied.
-- Network/operator and connection types: Not yet supplied.
+- Confirmation received: 2026-12-31.
+- Test location: Pakistan; city/region not supplied.
+- Tester: Not identified in the formal record.
+- Device: Tecno Spark 20C.
+- Model: Tecno BG7.
+- Android version: Android 13.
+- Network operator: Zong.
 - Network tests: Passed according to user report.
-- Freezing/stability tests: Passed according to user report; test duration not supplied.
+- Freezing/stability tests: Passed according to user report; duration not supplied.
 - LTR layout test: Passed according to user report.
-- Evidence: user confirmation in conversation dated 2026-12-31; no screenshot, test log or operator details attached to this record.
+- Evidence: user confirmations in conversation dated 2026-12-31; no screenshot, test log or exact test date attached to this record.
 
 ## Scope clarification
 
@@ -63,7 +65,7 @@ The current Flutter client is only a foundation shell. No video feed, upload, ac
 
 ## Remaining actions
 
-1. Add the Pakistan tester, device/Android version, city, network operators, exact test date, test duration and screenshots/logs to the regional evidence record when available.
+1. Add the Pakistan tester, city, exact test date, test duration and screenshots/logs to the regional evidence record when available.
 2. Complete privacy and consent, data-handling, content-safety and applicable legal reviews with documented evidence.
 3. Project owner to decide whether the repository should remain public or become private. No visibility change has been made.
 4. Review the risk register and acceptance evidence; record formal CEO acceptance. Stage 2 must not begin before the gate is formally approved.
