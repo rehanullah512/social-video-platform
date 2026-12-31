@@ -11,11 +11,16 @@ Turn the Stage 1 foundation into a usable, secure creator-first social-video pro
 ## Workstreams and delivery sequence
 
 ### 2.1 Identity, sessions and profiles
-- Design registration, login, logout, refresh/revocation and password-reset flows.
-- Store passwords using a current adaptive password hash; never store plaintext passwords.
-- Implement server-side validation, account uniqueness, session expiry and authorization.
-- Add profile read/update endpoints and ownership tests.
-- Add Flutter authentication and profile screens only after API contracts are stable.
+- [x] Add initial account schema and session persistence.
+- [x] Implement registration with input validation and scrypt password hashing.
+- [x] Implement login with opaque random bearer tokens; store only token hashes.
+- [x] Implement authenticated current-user lookup and session revocation.
+- [x] Add initial authentication integration tests.
+- [x] Add per-process rate limiting to registration and login attempts.
+- [ ] Replace in-memory rate-limit storage with a shared store before multi-instance deployment.
+- [ ] Add email verification, password reset and stronger session lifecycle controls.
+- [ ] Add security tests for brute force, expiry, concurrency and token leakage.
+- [ ] Build Flutter registration, login and profile screens after API contract validation.
 
 ### 2.2 Creator social foundation
 - User profiles, follow/unfollow relationships and privacy settings.
@@ -50,6 +55,6 @@ Turn the Stage 1 foundation into a usable, secure creator-first social-video pro
 - No production credentials or real user data in development fixtures.
 - Do not mark a feature complete based only on UI presence; require working backend behavior and tests.
 
-## Immediate first milestone
+## Current implementation note
 
-Begin with **2.1 Identity and profile foundation**: settle the authentication/session design, add the database migration, implement tested API endpoints, then connect the Flutter screens. Security and privacy controls are built into this milestone rather than postponed.
+The first Stage 2 identity slice is committed: registration, login, authenticated current-user lookup and logout/revocation; password hashes use Node.js scrypt, session tokens are random opaque values and only SHA-256 token hashes are stored. Registration/login have a per-process attempt limiter. Automated integration tests cover the main lifecycle. This is an initial development slice, not a beta-ready authentication system: shared rate-limit storage, email verification, password reset, stronger session controls, additional abuse/security tests and independent review remain required.
