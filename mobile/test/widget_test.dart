@@ -71,6 +71,22 @@ void main() {
     expect(find.text('Password must be 12–128 characters.'), findsOneWidget);
   });
 
+  testWidgets('creator discovery rejects invalid usernames before network access', (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      home: CreatorDiscoveryScreen(auth: AuthService()),
+    ));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField), 'invalid username');
+    await tester.tap(find.widgetWithText(FilledButton, 'Search'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('Enter a valid username (3–30 letters, numbers, dots or underscores).'),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('profile editor validates username format', (tester) async {
     await tester.pumpWidget(MaterialApp(
       home: ProfileScreen(
