@@ -51,9 +51,12 @@ Turn the Stage 1 foundation into a usable, secure creator-first social-video pro
 - [x] User reporting endpoint, role-protected moderation queue, moderation decision audit events and appeal submission API (automated integration coverage added).
 - [x] Content reports, role-protected content moderation queue, audited decisions and removal of actioned posts.
 - [ ] Appeal review tooling, enforcement policy, moderation staffing and trained operations.
-- Privacy notice, consent records where needed, retention and deletion workflows.
-- Data export/deletion design, backup/restore drills, monitoring and incident runbooks.
-- Complete threat model and qualified legal/privacy review before closed beta.
+- [x] Draft data inventory, retention proposal, privacy controls and open approvals (docs/data-governance-plan.md).
+- [x] Initial engineering threat model and security acceptance gates (docs/threat-model.md); independent review remains open.
+- [x] Draft backup/recovery and incident-response runbooks.
+- [ ] Final privacy notice, versioned consent capture, data export/deletion endpoints and tested retention/deletion jobs.
+- [ ] Configure production backups/monitoring, complete restore drill and approve RPO/RTO.
+- [ ] Qualified legal/privacy and independent security review before closed beta.
 
 ### 2.5 Beta readiness
 - End-to-end tests on supported Android devices and Pakistan networks.
