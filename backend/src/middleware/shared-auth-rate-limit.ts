@@ -22,7 +22,7 @@ export function sharedAuthAttemptLimit(scope: "register" | "login") {
            DELETE FROM auth_rate_limits WHERE window_started_at < NOW() - INTERVAL '1 day'
          )
          INSERT INTO auth_rate_limits (scope, subject_hash, window_started_at, request_count)
-         SELECT $1, subject_hash, NOW(), 1 FROM unnest($2::text[]) AS subject_hash
+         SELECT $1, subject_hash, NOW(), 1 FROM unnest($2::text[]) AS subjects(subject_hash)
          ON CONFLICT (scope, subject_hash) DO UPDATE
          SET request_count = CASE
                WHEN auth_rate_limits.window_started_at <= NOW() - ($3::text || ' minutes')::interval THEN 1
