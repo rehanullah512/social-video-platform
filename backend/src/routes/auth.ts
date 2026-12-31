@@ -1,10 +1,12 @@
 import { createHash, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
 import { Router, type NextFunction, type Request, type Response } from "express";
+import rateLimit from "express-rate-limit";
 import { z } from "zod";
 import { pool } from "../db/pool";
 
 export const authRouter = Router();
 const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+const authAttemptLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 10, standardHeaders: true, legacyHeaders: false });
 const passwordSchema = z.string().min(12).max(128);
 const registerSchema = z.object({
   email: z.string().trim().email().max(254),
@@ -65,7 +67,7 @@ async function requireSession(req: Request, res: Response, next: NextFunction) {
   }
 }
 
-authRouter.post("/register", async (req, res) => {
+authRouter.post("/register", authAttemptLimiter, async (req, res) => {
   const parsed = registerSchema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: { code: "VALIDATION_ERROR", message: "Check the registration fields and password requirements." } });
   const email = parsed.data.email.toLowerCase();
@@ -86,7 +88,7 @@ authRouter.post("/register", async (req, res) => {
   }
 });
 
-authRouter.post("/login", async (req, res) => {
+authRouter.post("/login", authAttemptLimiter, async (req, res) => {
   const parsed = loginSchema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: { code: "VALIDATION_ERROR", message: "A valid email and password are required." } });
   try {
