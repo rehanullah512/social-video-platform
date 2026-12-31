@@ -1,5 +1,6 @@
 import {
   DeleteObjectCommand,
+  GetObjectCommand,
   HeadObjectCommand,
   PutObjectCommand,
   S3Client
@@ -35,6 +36,15 @@ export async function signUpload(objectKey: string, contentType: string, byteSiz
     ContentLength: byteSize
   });
   return getSignedUrl(client, command, { expiresIn: 300 });
+}
+
+export async function signPlayback(objectKey: string) {
+  if (!client || !env.OBJECT_STORAGE_BUCKET) throw new Error("Object storage is not configured.");
+  return getSignedUrl(
+    client,
+    new GetObjectCommand({ Bucket: env.OBJECT_STORAGE_BUCKET, Key: objectKey }),
+    { expiresIn: 300 }
+  );
 }
 
 export async function inspectObject(objectKey: string) {
