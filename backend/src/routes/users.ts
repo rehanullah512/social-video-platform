@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { Router } from "express";
 import { z } from "zod";
 import { pool } from "../db/pool";
@@ -11,7 +12,7 @@ usersRouter.get("/:username", async (req, res) => {
   if (!parsed.success) return res.status(400).json({ error: { code: "INVALID_USERNAME", message: "Username is invalid." } });
   try {
     const result = await pool.query(
-      `SELECT u.id, u.username, u.display_name, u.created_at,
+      `SELECT u.id, u.username, u.display_name, u.created_at, u.profile_visibility,
               (SELECT COUNT(*)::int FROM user_follows f WHERE f.following_id = u.id) AS follower_count,
               (SELECT COUNT(*)::int FROM user_follows f WHERE f.follower_id = u.id) AS following_count
        FROM users u
@@ -20,7 +21,35 @@ usersRouter.get("/:username", async (req, res) => {
       [parsed.data]
     );
     if (!result.rowCount) return res.status(404).json({ error: { code: "USER_NOT_FOUND", message: "Creator not found." } });
-    return res.status(200).json({ user: result.rows[0] });
+    const creator = result.rows[0];
+    const bearer = req.header("authorization")?.match(/^Bearer ([A-Za-z0-9_-]{40,100})$/)?.[1];
+    let viewerId: string | null = null;
+    if (bearer) {
+      const tokenHash = createHash("sha256").update(bearer).digest("hex");
+      const session = await pool.query(
+        "SELECT user_id FROM user_sessions WHERE token_hash = $1 AND revoked_at IS NULL AND expires_at > NOW()",
+        [tokenHash]
+      );
+      if (session.rowCount) viewerId = session.rows[0].user_id as string;
+    }
+    if (viewerId && viewerId !== creator.id) {
+      const blocked = await pool.query(
+        "SELECT 1 FROM user_blocks WHERE (blocker_id = $1 AND blocked_id = $2) OR (blocker_id = $2 AND blocked_id = $1) LIMIT 1",
+        [viewerId, creator.id]
+      );
+      if (blocked.rowCount) return res.status(404).json({ error: { code: "USER_NOT_FOUND", message: "Creator not found." } });
+    }
+    if (creator.profile_visibility === "private" && viewerId !== creator.id) {
+      if (!viewerId) return res.status(403).json({ error: { code: "PRIVATE_PROFILE", message: "Follow this creator to view their profile." } });
+      const follows = await pool.query(
+        "SELECT 1 FROM user_follows WHERE follower_id = $1 AND following_id = $2",
+        [viewerId, creator.id]
+      );
+      if (!follows.rowCount) return res.status(403).json({ error: { code: "PRIVATE_PROFILE", message: "Follow this creator to view their profile." } });
+    }
+    delete creator.profile_visibility;
+    delete creator.id;
+    return res.status(200).json({ user: creator });
   } catch {
     return res.status(503).json({ error: { code: "PROFILE_UNAVAILABLE", message: "Creator profile is temporarily unavailable." } });
   }
