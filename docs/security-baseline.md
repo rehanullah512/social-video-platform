@@ -22,3 +22,5 @@ This is a starter baseline, not a completed threat model or production security 
 - A reported account can submit one appeal after a report is marked actioned.
 - New registrations always receive the member role; moderator/admin roles must be assigned through a controlled operational process, never through public registration or client input.
 - This is an initial manual-review workflow, not automated content moderation, a staffed moderation operation, a complete appeals process, or legal approval.
+
+- Registration and login attempts are limited using shared PostgreSQL IP/account buckets with a 15-minute window; this avoids per-process bypass across API instances. Database unavailability fails closed for authentication attempts.
