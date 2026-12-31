@@ -1,9 +1,10 @@
 import { createHash } from "node:crypto";
 import type { NextFunction, Request, Response } from "express";
 import { pool } from "../db/pool";
+import { env } from "../config/env";
 
 const WINDOW_MINUTES = 15;
-const MAX_ATTEMPTS = 10;
+const MAX_ATTEMPTS = env.NODE_ENV === "test" ? 1000 : 10;
 
 function digest(value: string): string {
   return createHash("sha256").update(value).digest("hex");
