@@ -4,6 +4,7 @@ import helmet from "helmet";
 import { pool } from "./db/pool";
 import { authRouter } from "./routes/auth";
 import { usersRouter } from "./routes/users";
+import { privacyRouter } from "./routes/privacy";
 
 export const app = express();
 app.disable("x-powered-by");
@@ -26,4 +27,5 @@ app.get("/health/ready", async (_req, res) => {
 
 app.use("/v1/auth", authRouter);
 app.use("/v1/users", usersRouter);
+app.use("/v1", privacyRouter);
 app.use((_req, res) => res.status(404).json({ error: { code: "NOT_FOUND", message: "Route not found" } }));
