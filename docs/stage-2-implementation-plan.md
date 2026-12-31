@@ -16,6 +16,7 @@ Turn the Stage 1 foundation into a usable, secure creator-first social-video pro
 - [x] Implement login with opaque random bearer tokens; store only token hashes.
 - [x] Implement authenticated current-user lookup and session revocation.
 - [x] Add initial authentication integration tests.
+- [x] Use a dummy scrypt verification for unknown accounts and test uniform login failure responses.
 - [x] Add per-process rate limiting to registration and login attempts.
 - [ ] Replace in-memory rate-limit storage with a shared store before multi-instance deployment.
 - [ ] Add email verification, password reset and stronger session lifecycle controls.
@@ -57,4 +58,4 @@ Turn the Stage 1 foundation into a usable, secure creator-first social-video pro
 
 ## Current implementation note
 
-The first Stage 2 identity slice is committed: registration, login, authenticated current-user lookup and logout/revocation; password hashes use Node.js scrypt, session tokens are random opaque values and only SHA-256 token hashes are stored. Registration/login have a per-process attempt limiter. Automated integration tests cover the main lifecycle. This is an initial development slice, not a beta-ready authentication system: shared rate-limit storage, email verification, password reset, stronger session controls, additional abuse/security tests and independent review remain required.
+The first Stage 2 identity slice is committed: registration, login, authenticated current-user lookup and logout/revocation; password hashes use Node.js scrypt, session tokens are random opaque values and only SHA-256 token hashes are stored. Registration/login have a per-process attempt limiter. Automated integration tests cover the main lifecycle and uniform login failure responses; unknown-account login attempts perform a dummy scrypt verification to reduce account-enumeration timing differences. This is an initial development slice, not a beta-ready authentication system: shared rate-limit storage, email verification, password reset, stronger session controls, additional abuse/security tests and independent review remain required.
