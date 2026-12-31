@@ -5,6 +5,7 @@ import 'package:social_video_platform/main.dart';
 import 'package:social_video_platform/profile_screen.dart';
 import 'package:social_video_platform/creator_discovery_screen.dart';
 import 'package:social_video_platform/privacy_settings_screen.dart';
+import 'package:social_video_platform/feed_screen.dart';
 
 void main() {
   testWidgets('shows the English home screen and account entry points', (tester) async {
@@ -86,6 +87,16 @@ void main() {
       find.text('Enter a valid username (3–30 letters, numbers, dots or underscores).'),
       findsOneWidget,
     );
+  });
+
+  testWidgets('feed screen explains when the API is not configured', (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      home: FeedScreen(auth: AuthService()),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('API is not configured'), findsOneWidget);
+    expect(find.text('Try again'), findsOneWidget);
   });
 
   testWidgets('privacy screen validates block and mute usernames', (tester) async {
