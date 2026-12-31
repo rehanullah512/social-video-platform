@@ -8,9 +8,11 @@ const suffix = randomUUID().replace(/-/g, "").slice(0, 12);
 const creatorEmail = `feed-creator-${suffix}@example.test`;
 const followerEmail = `feed-follower-${suffix}@example.test`;
 const outsiderEmail = `feed-outsider-${suffix}@example.test`;
+const moderatorEmail = `feed-mod-${suffix}@example.test`;
 const creatorUsername = `feed_creator_${suffix}`;
 const followerUsername = `feed_follower_${suffix}`;
 const outsiderUsername = `feed_outsider_${suffix}`;
+const moderatorUsername = `feed_mod_${suffix}`;
 const password = "Stage2-Feed-Test-Password-2026";
 let creatorId = "";
 
@@ -20,6 +22,7 @@ describe("creator posts and chronological feed", () => {
       [creatorEmail, creatorUsername],
       [followerEmail, followerUsername],
       [outsiderEmail, outsiderUsername],
+      [moderatorEmail, moderatorUsername],
     ]) {
       const response = await request(app).post("/v1/auth/register").send({ email, username, password });
       expect(response.status).toBe(201);
@@ -37,12 +40,15 @@ describe("creator posts and chronological feed", () => {
       [creatorId, `test/${suffix}/two.mp4`]
     );
 
+    await pool.query("UPDATE users SET account_role = 'moderator' WHERE email = $1", [moderatorEmail]);
     const creatorLogin = await request(app).post("/v1/auth/login").send({ email: creatorEmail, password });
     const followerLogin = await request(app).post("/v1/auth/login").send({ email: followerEmail, password });
     const outsiderLogin = await request(app).post("/v1/auth/login").send({ email: outsiderEmail, password });
+    const moderatorLogin = await request(app).post("/v1/auth/login").send({ email: moderatorEmail, password });
     const creatorToken = creatorLogin.body.token as string;
     const followerToken = followerLogin.body.token as string;
     const outsiderToken = outsiderLogin.body.token as string;
+    const moderatorToken = moderatorLogin.body.token as string;
 
     const createOne = await request(app).post("/v1/posts").set("Authorization", `Bearer ${creatorToken}`)
       .send({ mediaAssetId: mediaOne.rows[0].id, caption: "First feed post" });
@@ -50,6 +56,15 @@ describe("creator posts and chronological feed", () => {
       .send({ mediaAssetId: mediaTwo.rows[0].id, caption: "Second feed post" });
     expect(createOne.status).toBe(201);
     expect(createTwo.status).toBe(201);
+
+    const contentReport = await request(app).post(`/v1/reports/posts/${createOne.body.post.id}`)
+      .set("Authorization", `Bearer ${outsiderToken}`)
+      .send({ category: "spam", details: "Test content report." });
+    expect(contentReport.status).toBe(201);
+    const contentQueue = await request(app).get("/v1/moderation/content-reports")
+      .set("Authorization", `Bearer ${moderatorToken}`);
+    expect(contentQueue.status).toBe(200);
+    expect(contentQueue.body.reports.some((item: { id: string }) => item.id === contentReport.body.report.id)).toBe(true);
 
     const outsiderFeed = await request(app).get("/v1/feed").set("Authorization", `Bearer ${outsiderToken}`);
     expect(outsiderFeed.status).toBe(200);
@@ -80,6 +95,13 @@ describe("creator posts and chronological feed", () => {
     await request(app).post(`/v1/blocks/${creatorUsername}`).set("Authorization", `Bearer ${followerToken}`);
     const blockedFeed = await request(app).get("/v1/feed").set("Authorization", `Bearer ${followerToken}`);
     expect(blockedFeed.body.posts).toHaveLength(0);
+
+    const moderation = await request(app).patch(`/v1/moderation/content-reports/${contentReport.body.report.id}`)
+      .set("Authorization", `Bearer ${moderatorToken}`)
+      .send({ status: "actioned", reason: "Test post removal." });
+    expect(moderation.status).toBe(200);
+    const removedPost = await pool.query("SELECT status FROM creator_posts WHERE id = $1", [createOne.body.post.id]);
+    expect(removedPost.rows[0].status).toBe("removed");
   });
 
   it("rejects invalid feed cursors and media not owned or ready", async () => {
@@ -94,6 +116,6 @@ describe("creator posts and chronological feed", () => {
 });
 
 afterAll(async () => {
-  await pool.query("DELETE FROM users WHERE email = ANY($1::text[])", [[creatorEmail, followerEmail, outsiderEmail]]);
+  await pool.query("DELETE FROM users WHERE email = ANY($1::text[])", [[creatorEmail, followerEmail, outsiderEmail, moderatorEmail]]);
   await pool.end();
 });
