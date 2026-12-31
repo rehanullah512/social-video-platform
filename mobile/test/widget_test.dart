@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:social_video_platform/auth_service.dart';
 import 'package:social_video_platform/main.dart';
 import 'package:social_video_platform/profile_screen.dart';
+import 'package:social_video_platform/creator_discovery_screen.dart';
 
 void main() {
   testWidgets('shows the English home screen and account entry points', (tester) async {
