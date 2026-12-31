@@ -46,6 +46,12 @@ describe("creator profile and follow API", () => {
     expect(duplicateFollow.status).toBe(200);
     expect(duplicateFollow.body).toEqual({ following: true, followerCount: 1 });
 
+    const followStatus = await request(app)
+      .get(`/v1/users/${creatorUsername}/follow`)
+      .set("Authorization", `Bearer ${followerToken}`);
+    expect(followStatus.status).toBe(200);
+    expect(followStatus.body).toEqual({ following: true });
+
     const updatedProfile = await request(app).get(`/v1/users/${creatorUsername}`);
     expect(updatedProfile.body.user.follower_count).toBe(1);
 
