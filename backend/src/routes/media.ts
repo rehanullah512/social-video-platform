@@ -20,13 +20,13 @@ mediaRouter.post("/media/uploads", async (req, res) => {
   if (!storageReady) return res.status(503).json({ error: { code: "MEDIA_STORAGE_NOT_CONFIGURED", message: "Media upload service is not configured yet." } });
   const objectKey = `quarantine/${res.locals.user.id}/${randomUUID()}`;
   try {
+    const uploadUrl = await signUpload(objectKey, parsed.data.contentType, parsed.data.byteSize);
     const created = await pool.query(
       `INSERT INTO media_assets (owner_id, object_key, original_filename, declared_mime_type, byte_size, status)
        VALUES ($1, $2, $3, $4, $5, 'uploading')
        RETURNING id, status, byte_size, created_at`,
       [res.locals.user.id, objectKey, parsed.data.filename, parsed.data.contentType, parsed.data.byteSize]
     );
-    const uploadUrl = await signUpload(objectKey, parsed.data.contentType, parsed.data.byteSize);
     return res.status(201).json({
       media: created.rows[0],
       upload: { method: "PUT", url: uploadUrl, expiresInSeconds: 300, headers: { "Content-Type": parsed.data.contentType } }
@@ -85,8 +85,8 @@ mediaRouter.delete("/media/:mediaId", async (req, res) => {
       [id.data, res.locals.user.id]
     );
     if (!asset.rowCount) return res.status(404).json({ error: { code: "MEDIA_NOT_FOUND", message: "Media asset not found." } });
-    await deleteObject(asset.rows[0].object_key as string);
     await pool.query("UPDATE media_assets SET status = 'deleted', updated_at = NOW() WHERE id = $1", [id.data]);
+    await deleteObject(asset.rows[0].object_key as string);
     return res.status(200).json({ deleted: true });
   } catch {
     return res.status(503).json({ error: { code: "MEDIA_DELETE_FAILED", message: "Media asset could not be deleted." } });
