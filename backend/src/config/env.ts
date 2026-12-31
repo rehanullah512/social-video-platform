@@ -7,7 +7,7 @@ export const envSchema = z.object({
   DATABASE_URL: z.string().url(),
   CORS_ORIGIN: z.string().default("http://localhost:3000"),
   OBJECT_STORAGE_ENDPOINT: z.string().url().optional(),
-  OBJECT_STORAGE_REGION: z.string().default("auto"),
+  OBJECT_STORAGE_REGION: z.string().default("us-east-1"),
   OBJECT_STORAGE_BUCKET: z.string().optional(),
   OBJECT_STORAGE_ACCESS_KEY_ID: z.string().optional(),
   OBJECT_STORAGE_SECRET_ACCESS_KEY: z.string().optional()
