@@ -30,7 +30,11 @@ class _CreatorDiscoveryScreenState extends State<CreatorDiscoveryScreen> {
     setState(() { _loading = true; _error = null; _creator = null; _following = false; });
     try {
       final creator = await widget.auth.getCreatorProfile(username);
-      if (mounted) setState(() => _creator = creator);
+      final following = await widget.auth.getFollowStatus(username);
+      if (mounted) setState(() {
+        _creator = creator;
+        _following = following;
+      });
     } catch (error) {
       if (mounted) setState(() => _error = error.toString());
     } finally {
