@@ -2,6 +2,7 @@ import cors from "cors";
 import express from "express";
 import helmet from "helmet";
 import { pool } from "./db/pool";
+import { authRouter } from "./routes/auth";
 
 export const app = express();
 app.disable("x-powered-by");
@@ -22,4 +23,5 @@ app.get("/health/ready", async (_req, res) => {
   }
 });
 
+app.use("/v1/auth", authRouter);
 app.use((_req, res) => res.status(404).json({ error: { code: "NOT_FOUND", message: "Route not found" } }));
