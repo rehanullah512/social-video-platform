@@ -29,6 +29,18 @@ describe("authentication API", () => {
     expect(me.status).toBe(200);
     expect(me.body.user.email).toBe(email);
 
+    const profile = await request(app)
+      .patch("/v1/auth/me")
+      .set("Authorization", `Bearer ${login.body.token}`)
+      .send({ displayName: "Updated Stage 2 Tester" });
+    expect(profile.status).toBe(200);
+    expect(profile.body.user.display_name).toBe("Updated Stage 2 Tester");
+
+    const refreshedMe = await request(app)
+      .get("/v1/auth/me")
+      .set("Authorization", `Bearer ${login.body.token}`);
+    expect(refreshedMe.body.user.display_name).toBe("Updated Stage 2 Tester");
+
     const logout = await request(app).post("/v1/auth/logout").set("Authorization", `Bearer ${login.body.token}`);
     expect(logout.status).toBe(204);
 
