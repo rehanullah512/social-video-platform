@@ -37,6 +37,25 @@ describe("authentication API", () => {
     expect(accountExport.body.profile).not.toHaveProperty("password_hash");
     expect(accountExport.body).not.toHaveProperty("token");
 
+    const notice = await request(app).get("/v1/privacy/notice-version")
+      .set("Authorization", `Bearer ${login.body.token}`);
+    expect(notice.status).toBe(200);
+    expect(notice.body.isDraft).toBe(true);
+    const consent = await request(app).post("/v1/privacy/consents")
+      .set("Authorization", `Bearer ${login.body.token}`)
+      .send({
+        noticeVersion: notice.body.version,
+        consentType: "privacy_notice_acknowledgement",
+        accepted: true,
+        source: "android_app"
+      });
+    expect(consent.status).toBe(200);
+    expect(consent.body.consent.accepted).toBe(true);
+    const consents = await request(app).get("/v1/privacy/consents")
+      .set("Authorization", `Bearer ${login.body.token}`);
+    expect(consents.status).toBe(200);
+    expect(consents.body.consents).toHaveLength(1);
+
     const profile = await request(app)
       .patch("/v1/auth/me")
       .set("Authorization", `Bearer ${login.body.token}`)
