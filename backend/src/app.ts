@@ -9,6 +9,7 @@ import { reportsRouter } from "./routes/reports";
 import { postsRouter } from "./routes/posts";
 import { mediaRouter } from "./routes/media";
 import { accountRouter } from "./routes/account";
+import { consentRouter } from "./routes/consent";
 
 export const app = express();
 app.disable("x-powered-by");
@@ -36,4 +37,5 @@ app.use("/v1", reportsRouter);
 app.use("/v1", postsRouter);
 app.use("/v1", mediaRouter);
 app.use("/v1", accountRouter);
+app.use("/v1", consentRouter);
 app.use((_req, res) => res.status(404).json({ error: { code: "NOT_FOUND", message: "Route not found" } }));
