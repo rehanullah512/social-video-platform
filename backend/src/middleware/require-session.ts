@@ -18,7 +18,7 @@ export async function requireSession(req: Request, res: Response, next: NextFunc
   if (!token) return res.status(401).json({ error: { code: "UNAUTHENTICATED", message: "A valid bearer token is required." } });
   try {
     const result = await pool.query(
-      `SELECT u.id, u.email, u.username, u.display_name
+      `SELECT u.id, u.email, u.username, u.display_name, u.account_role
        FROM user_sessions s JOIN users u ON u.id = s.user_id
        WHERE s.token_hash = $1 AND s.revoked_at IS NULL AND s.expires_at > NOW()`,
       [tokenHash(token)]
