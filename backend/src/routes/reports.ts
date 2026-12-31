@@ -14,7 +14,7 @@ const statusSchema = z.object({
 }).strict();
 const appealSchema = z.object({ details: z.string().trim().min(20).max(2000) }).strict();
 
-reportsRouter.post("/users/:username", requireSession, async (req, res) => {
+reportsRouter.post("/reports/users/:username", requireSession, async (req, res) => {
   const username = z.string().min(3).max(30).regex(/^[a-zA-Z0-9_.]+$/).safeParse(req.params.username);
   const parsed = reportSchema.safeParse(req.body);
   if (!username.success || !parsed.success) {
