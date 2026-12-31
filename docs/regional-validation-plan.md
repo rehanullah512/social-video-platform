@@ -6,10 +6,10 @@ Target market: Pakistan-first. Regional validation is a release gate; results be
 
 | Area | Validation activity | Evidence required | Status |
 |---|---|---|---|
-| Network quality | Test app startup and available connectivity behavior on Pakistan mobile networks | Device/network test results, operators, date and test conditions | Passed according to user report on 2026-12-31. Operators, device and detailed measurements not yet supplied. Feed/upload/retry performance cannot be tested because those features are not implemented. |
-| Android compatibility and stability | Test app installation, launch, relaunch and freezing on Pakistan device(s) | Device matrix, Android versions, duration and test report | User reports Pakistan-based stability/freezing checks passed. Device, Android version and observation duration not yet supplied. |
+| Network quality | Test app startup and available connectivity behavior on Pakistan mobile networks | Device/network test results, operator, date and test conditions | Passed according to user report on Tecno Spark 20C (BG7), Android 13, using Zong. Exact date and connection conditions not supplied. Feed/upload/retry performance cannot be tested because those features are not implemented. |
+| Android compatibility and stability | Test app installation, launch, relaunch and freezing on Pakistan device(s) | Device matrix, Android versions, duration and test report | User reports Pakistan-based stability/freezing checks passed on Tecno Spark 20C (BG7), Android 13. Observation duration and detailed results not supplied. |
 | Localization — Urdu/RTL | Review Urdu strings, RTL direction, numerals and truncation | Screenshots and QA checklist | Urdu system-language test passed on the Saudi Redmi Note 13 according to user report. Pakistan review details remain pending. |
-| Localization — English/LTR | Review English layout direction and text placement | Screenshots and QA checklist | User reports Pakistan-based LTR layout test passed on 2026-12-31. Device and screenshot evidence not yet supplied. |
+| Localization — English/LTR | Review English layout direction and text placement | Screenshots and QA checklist | User reports Pakistan-based LTR layout test passed on Tecno Spark 20C (BG7), Android 13. Screenshot evidence not supplied. |
 | Phone/account flows | Verify signup and recovery against supported local delivery channels | Provider approval and end-to-end test | Not run; account flows are not implemented in the initial scaffold |
 | Privacy and consent | Review notices, consent, retention, deletion and user reporting | Approved policy and test evidence | Not run |
 | Content safety | Validate reporting, moderation escalation, age-appropriate controls and response procedures | Moderation runbook and scenario tests | Not run |
@@ -21,13 +21,15 @@ Target market: Pakistan-first. Regional validation is a release gate; results be
 - Confirmation received: 2026-12-31.
 - Test location: Pakistan; exact city/region not supplied.
 - Tester identity/role: Not supplied.
-- Device model and Android version: Not supplied.
-- Network operators and connection types: Not supplied.
+- Device: Tecno Spark 20C.
+- Model: Tecno BG7.
+- Android version: 13.
+- Network operator: Zong.
 - Network tests: User reports passed.
 - Freezing/stability checks: User reports passed; duration and detailed observations not supplied.
 - LTR layout test: User reports passed.
-- Evidence available in this record: user's written confirmation in conversation dated 2026-12-31.
-- Screenshots, logs, operator names, test cases and exact test date: Not yet supplied.
+- Evidence available in this record: user's written confirmations in conversation dated 2026-12-31.
+- Screenshots, logs, exact test date, city/region and test duration: Not yet supplied.
 
 ## Recorded preliminary Saudi device test
 
@@ -45,4 +47,4 @@ Target market: Pakistan-first. Regional validation is a release gate; results be
 
 ## Remaining regional release checks
 
-Pakistan network, freezing/stability and LTR layout checks are recorded as user-reported passes. They do not close the entire regional validation gate. Complete the missing test metadata and evidence, and finish privacy/consent, data handling, content safety, legal review and any other applicable regional checks. No account, feed, upload, streaming or moderation flows currently exist in the scaffold, so those behaviors cannot be marked tested. Obtain qualified local legal/privacy review before public beta; this document is not legal advice.
+Pakistan network, freezing/stability and LTR layout checks are recorded as user-reported passes on Tecno Spark 20C (BG7), Android 13, using Zong. They do not close the entire regional validation gate. Complete the missing test metadata and evidence, and finish privacy/consent, data handling, content safety, legal review and any other applicable regional checks. No account, feed, upload, streaming or moderation flows currently exist in the scaffold, so those behaviors cannot be marked tested. Obtain qualified local legal/privacy review before public beta; this document is not legal advice.
