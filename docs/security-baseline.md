@@ -12,3 +12,13 @@
 - Never log passwords, tokens, or private media URLs.
 
 This is a starter baseline, not a completed threat model or production security approval. Stage 2 must expand and validate it.
+
+
+## Stage 2 reporting and moderation API
+
+- Authenticated users can submit reports against creator accounts using a controlled category list and bounded details.
+- Only accounts with a server-side moderator or admin role can read the pending moderation queue or change report status.
+- Moderation status changes and reasons are recorded in an append-only event table.
+- A reported account can submit one appeal after a report is marked actioned.
+- New registrations always receive the member role; moderator/admin roles must be assigned through a controlled operational process, never through public registration or client input.
+- This is an initial manual-review workflow, not automated content moderation, a staffed moderation operation, a complete appeals process, or legal approval.
