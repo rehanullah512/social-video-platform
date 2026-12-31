@@ -18,6 +18,10 @@ const loginSchema = z.object({
   email: z.string().trim().email().max(254),
   password: passwordSchema
 }).strict();
+const profileUpdateSchema = z.object({
+  username: z.string().trim().min(3).max(30).regex(/^[a-zA-Z0-9_.]+$/).optional(),
+  displayName: z.string().trim().min(1).max(80).optional()
+}).strict().refine((value) => Object.keys(value).length > 0);
 
 function hashPassword(password: string): string {
   const salt = randomBytes(16);
@@ -122,6 +126,30 @@ authRouter.post("/login", authAttemptLimiter, async (req, res) => {
 });
 
 authRouter.get("/me", requireSession, (_req, res) => res.status(200).json({ user: res.locals.user }));
+
+authRouter.patch("/me", requireSession, async (req, res) => {
+  const parsed = profileUpdateSchema.safeParse(req.body);
+  if (!parsed.success) {
+    return res.status(400).json({ error: { code: "VALIDATION_ERROR", message: "Provide a valid username or display name." } });
+  }
+  try {
+    const result = await pool.query(
+      `UPDATE users
+       SET username = COALESCE($1, username),
+           display_name = COALESCE($2, display_name),
+           updated_at = NOW()
+       WHERE id = $3
+       RETURNING id, email, username, display_name, created_at, updated_at`,
+      [parsed.data.username?.toLowerCase() ?? null, parsed.data.displayName ?? null, res.locals.user.id]
+    );
+    return res.status(200).json({ user: result.rows[0] });
+  } catch (error) {
+    if (typeof error === "object" && error !== null && "code" in error && error.code === "23505") {
+      return res.status(409).json({ error: { code: "USERNAME_TAKEN", message: "That username is already in use." } });
+    }
+    return res.status(503).json({ error: { code: "PROFILE_UPDATE_UNAVAILABLE", message: "Profile update is temporarily unavailable." } });
+  }
+});
 
 authRouter.post("/logout", requireSession, async (_req, res) => {
   try {
