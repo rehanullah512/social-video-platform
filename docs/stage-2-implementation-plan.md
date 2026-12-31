@@ -57,7 +57,8 @@ Turn the Stage 1 foundation into a usable, secure creator-first social-video pro
 - [x] Initial engineering threat model and security acceptance gates (docs/threat-model.md); independent review remains open.
 - [x] Draft backup/recovery and incident-response runbooks.
 - [x] Authenticated JSON account export for profile, social graph, posts, likes, reports and session metadata; excludes password hashes and bearer tokens.
-- [ ] Final privacy notice, versioned consent capture, account deletion endpoint and tested media/backup retention deletion jobs.
+- [x] Versioned privacy-notice and consent record APIs; consent history included in account export (current notice remains a draft and must not be used as final legal consent).
+- [ ] Publish counsel-reviewed privacy notice/terms, implement consent UI and account deletion endpoint, and test media/backup retention deletion jobs.
 - [ ] Configure production backups/monitoring, complete restore drill and approve RPO/RTO.
 - [ ] Qualified legal/privacy and independent security review before closed beta.
 
