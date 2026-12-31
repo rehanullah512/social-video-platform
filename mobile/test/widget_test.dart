@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:social_video_platform/auth_service.dart';
 import 'package:social_video_platform/main.dart';
+import 'package:social_video_platform/profile_screen.dart';
 
 void main() {
   testWidgets('shows the English home screen and account entry points', (tester) async {
@@ -66,5 +68,30 @@ void main() {
 
     expect(find.text('Enter a valid email address.'), findsOneWidget);
     expect(find.text('Password must be 12–128 characters.'), findsOneWidget);
+  });
+
+  testWidgets('profile editor validates username format', (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      home: ProfileScreen(
+        auth: AuthService(),
+        user: {
+          'id': 'test-user',
+          'email': 'creator@example.test',
+          'display_name': 'Creator',
+          'username': 'creator_01',
+        },
+        onUpdated: (_) {},
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField).last, 'invalid username');
+    await tester.tap(find.text('Save profile'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('Username must be 3–30 letters, numbers, dots or underscores.'),
+      findsOneWidget,
+    );
   });
 }
