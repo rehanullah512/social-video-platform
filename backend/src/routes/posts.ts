@@ -108,8 +108,16 @@ postsRouter.post("/posts/:postId/like", async (req, res) => {
   if (!id.success) return res.status(400).json({ error: { code: "INVALID_POST_ID", message: "Post id is invalid." } });
   try {
     const post = await pool.query(
-      `SELECT p.owner_id FROM creator_posts p JOIN media_assets m ON m.id = p.media_asset_id
+      `SELECT p.owner_id FROM creator_posts p
+       JOIN media_assets m ON m.id = p.media_asset_id
+       JOIN users u ON u.id = p.owner_id
        WHERE p.id = $1 AND p.status = 'published' AND m.status = 'ready'
+         AND (
+           p.owner_id = $2
+           OR (p.visibility = 'public' AND u.profile_visibility = 'public')
+           OR (p.visibility = 'followers' AND EXISTS (SELECT 1 FROM user_follows f WHERE f.follower_id = $2 AND f.following_id = p.owner_id))
+           OR (u.profile_visibility = 'private' AND p.visibility <> 'private' AND EXISTS (SELECT 1 FROM user_follows f WHERE f.follower_id = $2 AND f.following_id = p.owner_id))
+         )
          AND NOT EXISTS (SELECT 1 FROM user_blocks b WHERE (b.blocker_id = $2 AND b.blocked_id = p.owner_id) OR (b.blocker_id = p.owner_id AND b.blocked_id = $2))`,
       [id.data, res.locals.user.id]
     );
