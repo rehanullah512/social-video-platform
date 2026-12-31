@@ -36,6 +36,20 @@ describe("authentication API", () => {
     expect(afterLogout.status).toBe(401);
   });
 
+  it("returns the same credential error for unknown accounts and incorrect passwords", async () => {
+    const unknown = await request(app).post("/v1/auth/login").send({
+      email: `missing-${randomUUID()}@example.test`,
+      password
+    });
+    const incorrect = await request(app).post("/v1/auth/login").send({
+      email,
+      password: "Different-Strong-Password-2026"
+    });
+    expect(unknown.status).toBe(401);
+    expect(incorrect.status).toBe(401);
+    expect(unknown.body.error).toEqual(incorrect.body.error);
+  });
+
   it("rejects a weak password before database access", async () => {
     const response = await request(app).post("/v1/auth/register").send({ email, password: "weak" });
     expect(response.status).toBe(400);
