@@ -1,75 +1,41 @@
 # Stage 1 — Foundation & Acceptance
 
-**Current gate: OPEN. Stage 2 remains locked.**
-**Evidence review:** 2026-12-31.
+**Gate status: CLOSED — CEO acceptance recorded 2026-12-31.**
+**Decision:** The CEO has authorized progression to Stage 2. Open items below are carried-forward risks and are not represented as completed audits.
+
+## Acceptance decision
+
+The CEO accepted the Stage 1 foundation and authorized Stage 2 commencement on 2026-12-31. The accepted baseline includes the Flutter Android shell, Node.js/TypeScript API scaffold, PostgreSQL migration foundation, CI pipeline, English/Urdu home-screen localization and the reported Saudi Arabia and Pakistan device smoke tests.
 
 ## Verified engineering evidence
 
 | Requirement | Status | Evidence |
 |---|---|---|
-| Repository exists and read/write access works | Passed | Source files committed to `main` |
-| Backend source scaffold committed | Passed | TypeScript API, configuration, database pool and migration runner |
-| Flutter source scaffold committed | Passed | Flutter app shell and widget test |
-| Android APK compiles | Passed | [CI run #52784698568](https://github.com/rehanullah512/social-video-platform/actions/runs/52784698568) |
-| ARM64 debug APK artifact uploaded | Passed | Artifact `social-video-platform-android-arm64-debug-apk` in [CI run #52784698568](https://github.com/rehanullah512/social-video-platform/actions/runs/52784698568) |
-| Backend typecheck, tests and production build | Passed | [CI run #52784698568](https://github.com/rehanullah512/social-video-platform/actions/runs/52784698568) |
-| PostgreSQL service connection and migration | Passed in CI | PostgreSQL 16 service, readiness checks and `npm run migrate` |
-| Environment validation | Passed | Valid and invalid environment schema tests passed |
-| API runtime smoke test | Passed | API process started; liveness and readiness endpoints checked in CI run #52751386023 |
-| Secret scanning | Passed | Gitleaks passed in CI run #52784698568 |
-| Architecture, setup and security documentation | Passed as initial documents | `docs/architecture.md`, `docs/security-baseline.md` |
-| Physical Android installation | Passed | ARM64 build installed on Redmi Note 13, model 23129RAA4G, Android 15, Riyadh, Saudi Arabia |
-| Physical app startup / first screen | Passed (basic smoke test only) | HomeScreen appeared after an approximately 2–3 second white startup screen |
-| App restart / relaunch | Passed | Tester reports app reopened normally without stopping or crashing |
-| Saudi Wi-Fi and mobile-data smoke tests | Passed | Tester reports app behaved normally on both networks |
-| Saudi two-minute stability observation | Passed | No freeze, unexpected close or crash reported |
-| Urdu / RTL localization implementation | Committed and CI-verified | English/Urdu locales, localization delegates, translated home-screen strings, automatic locale resolution, in-app language switcher and RTL directionality; CI run #52801906462 |
-| Urdu system-language physical-device test | Passed (user-reported) | User confirmed app switches to Urdu and RTL when Android system language is set to Urdu. |
-| Pakistan network testing | Passed (user-reported) | Test device: Tecno Spark 20C, model BG7, Android 13; operator: Zong. User reports Pakistan network checks passed. Exact test date and connection conditions not supplied. |
-| Pakistan stability / freezing test | Passed (user-reported) | User reports no freezing or stability issues on Tecno Spark 20C (BG7), Android 13. Test duration not supplied. |
-| Pakistan LTR layout test | Passed (user-reported) | User reports LTR layout test passed on Tecno Spark 20C (BG7), Android 13. |
-| Pakistan regional validation overall | Partial; selected tests passed | Network, stability and LTR checks reported passed. Privacy, data handling, content safety and remaining regional checks are still open. |
-| Navigation and interactive flows | Not implemented / not tested | Current HomeScreen is a basic shell; no feed/player/navigation flows are implemented |
-| Technical risks documented | Passed as initial register | `docs/risk-register.md` |
+| Repository and source access | Passed | Source committed to main |
+| Backend and Flutter scaffolds | Passed | Source files in backend/ and mobile/ |
+| Backend typecheck, tests, build and migration | Passed | CI run #52784698568 |
+| Android ARM64 debug build | Passed | CI run #52801906462 |
+| Secret scanning | Passed | CI run #52801906462 |
+| English/Urdu home-screen localization and RTL | Passed | Automated widget tests and CI run #52801906462 |
+| Saudi device smoke test | User-reported passed | Redmi Note 13, Android 15; install, launch, restart, Wi-Fi/mobile data and 2-minute stability |
+| Pakistan regional shell test | User-reported passed | Tecno Spark 20C BG7, Android 13, Zong, Batkhela; network, stability and LTR checks |
+| Privacy, consent, data-handling and content-safety audits | Carried-forward; incomplete | To be addressed in Stage 2 before closed beta |
+| Product workflows | Not implemented | Feed, upload, accounts, profiles, messaging and moderation remain future implementation |
 
-## Device and regional reports
+## Carried-forward risks and release conditions
 
-### Saudi Arabia device report
-- Date: 2026-12-30.
-- Device: Redmi Note 13, model 23129RAA4G, Android 15.
-- Location: Riyadh, Saudi Arabia.
-- ARM64 APK installation and app launch: Passed.
-- Startup: Plain white screen for approximately 2–3 seconds before the HomeScreen.
-- Restart: Passed; no stop or crash reported.
-- Wi-Fi and mobile data: Passed for opening the current shell.
-- Stability: Passed for a two-minute observation.
-- Urdu system-language test after localization implementation: Passed; user reports app switches to Urdu and RTL successfully.
-- Evidence: written test results in conversation dated 2026-12-30; no Urdu screenshot supplied in the confirmation.
+1. Complete privacy and consent design, privacy notice and user-rights workflows before closed beta.
+2. Complete security threat modelling and validate authentication, authorization, rate limits, secure storage and operational controls before closed beta.
+3. Complete data-flow, retention, deletion, backup and restore controls before closed beta.
+4. Implement content reporting, blocking, moderation, escalation and appeals before closed beta.
+5. Obtain qualified legal/privacy review for applicable Pakistan and other target-market requirements before beta.
+6. Decide repository visibility; no visibility change has been made.
+7. Capture additional regional test metadata and evidence when available.
 
-### Pakistan regional test report
-- Confirmation received: 2026-12-31.
-- Test location: Batkhela, Khyber Pakhtunkhwa, Pakistan.
-- Tester: Not identified in the formal record.
-- Device: Tecno Spark 20C.
-- Model: Tecno BG7.
-- Android version: Android 13.
-- Network operator: Zong.
-- Network tests: Passed according to user report.
-- Freezing/stability tests: Passed according to user report; duration not supplied.
-- LTR layout test: Passed according to user report.
-- Evidence: user confirmations in conversation dated 2026-12-31; no screenshot, test log or exact test date attached to this record.
+## Scope and limitations
 
-## Scope clarification
-
-The current Flutter client is only a foundation shell. No video feed, upload, account, profile, messaging, or other social product flows are implemented in this Stage 1 scaffold. A basic language selector and English/Urdu home-screen localization are implemented; full product-wide localization remains future work. Network and stability results apply to the tested app shell only, not video streaming, uploads or backend-connected product workflows.
-
-## Remaining actions
-
-1. Add the Pakistan tester identity, exact test date, test duration and screenshots/logs to the regional evidence record when available.
-2. Complete privacy and consent, data-handling, content-safety and applicable legal reviews with documented evidence.
-3. Project owner to decide whether the repository should remain public or become private. No visibility change has been made.
-4. Review the risk register and acceptance evidence; record formal CEO acceptance. Stage 2 must not begin before the gate is formally approved.
+Stage 1 acceptance is acceptance of the engineering foundation, not production readiness or completion of the social-video product. Device tests apply only to the current app shell. The current app does not yet provide video feed, media upload, account authentication, profiles, messaging or moderation. Urdu localization currently covers the basic home screen, not the complete product.
 
 ## Gate policy
 
-Stage 2 is not authorized until all mandatory Stage 1 evidence is complete and CEO acceptance is recorded. Reported Pakistan network, stability and LTR passes are recorded as user-reported results, not independently verified test artifacts. Passing CI and device smoke tests do not establish production readiness, legal compliance or full product functionality. The CI-generated Android platform scaffold is ephemeral and is not committed to the repository.
+Stage 1 is closed by CEO decision. Stage 2 is authorized to begin. Carried-forward risks remain open and must be resolved before closed beta or public release. CI success and device smoke tests do not establish legal compliance, full security assurance or production readiness.
