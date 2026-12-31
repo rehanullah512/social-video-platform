@@ -187,6 +187,36 @@ class AuthService {
     }
     return Map<String, dynamic>.from(jsonDecode(response.body) as Map);
   }
+  Future<Map<String, dynamic>> getFeed({int limit = 20, String? cursor}) async {
+    final query = <String, String>{'limit': '$limit', if (cursor != null) 'cursor': cursor};
+    final response = await _authorized('GET', '/v1/feed?${Uri(queryParameters: query).query}');
+    if (response.statusCode != 200) {
+      throw AuthException(_message(response, 'Feed could not be loaded.'));
+    }
+    return Map<String, dynamic>.from(jsonDecode(response.body) as Map);
+  }
+
+  Future<String> getPlaybackUrl(String mediaAssetId) async {
+    final response = await _authorized('GET', '/v1/media/${Uri.encodeComponent(mediaAssetId)}/playback');
+    if (response.statusCode != 200) {
+      throw AuthException(_message(response, 'Video playback is unavailable.'));
+    }
+    final data = jsonDecode(response.body) as Map<String, dynamic>;
+    return data['playbackUrl'] as String;
+  }
+
+  Future<Map<String, dynamic>> setPostLiked({
+    required String postId,
+    required bool liked,
+  }) async {
+    final path = '/v1/posts/${Uri.encodeComponent(postId)}/like';
+    final response = await _authorized(liked ? 'POST' : 'DELETE', path);
+    if (response.statusCode != 200) {
+      throw AuthException(_message(response, 'Like action failed.'));
+    }
+    return Map<String, dynamic>.from(jsonDecode(response.body) as Map);
+  }
+
   Future<String> getProfileVisibility() async {
     final response = await _authorized('GET', '/v1/me/privacy');
     if (response.statusCode != 200) {
