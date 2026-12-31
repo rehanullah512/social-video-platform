@@ -29,6 +29,7 @@ describe("creator posts and chronological feed", () => {
     }
     const creator = await pool.query("SELECT id FROM users WHERE email = $1", [creatorEmail]);
     creatorId = creator.rows[0].id as string;
+    await pool.query("UPDATE users SET profile_visibility = 'private' WHERE id = $1", [creatorId]);
     const mediaOne = await pool.query(
       `INSERT INTO media_assets (owner_id, object_key, declared_mime_type, byte_size, status)
        VALUES ($1, $2, 'video/mp4', 1024, 'ready') RETURNING id`,
