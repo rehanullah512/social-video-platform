@@ -48,7 +48,7 @@
 
 ### Pakistan regional test report
 - Confirmation received: 2026-12-31.
-- Test location: Pakistan; city/region not supplied.
+- Test location: Batkhela, Khyber Pakhtunkhwa, Pakistan.
 - Tester: Not identified in the formal record.
 - Device: Tecno Spark 20C.
 - Model: Tecno BG7.
@@ -65,7 +65,7 @@ The current Flutter client is only a foundation shell. No video feed, upload, ac
 
 ## Remaining actions
 
-1. Add the Pakistan tester, city, exact test date, test duration and screenshots/logs to the regional evidence record when available.
+1. Add the Pakistan tester identity, exact test date, test duration and screenshots/logs to the regional evidence record when available.
 2. Complete privacy and consent, data-handling, content-safety and applicable legal reviews with documented evidence.
 3. Project owner to decide whether the repository should remain public or become private. No visibility change has been made.
 4. Review the risk register and acceptance evidence; record formal CEO acceptance. Stage 2 must not begin before the gate is formally approved.
