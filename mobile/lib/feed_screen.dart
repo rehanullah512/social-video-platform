@@ -161,6 +161,76 @@ class _FeedPostCardState extends State<FeedPostCard> {
     }
   }
 
+  Future<void> _reportPost() async {
+    final detailsController = TextEditingController();
+    var category = 'spam';
+    final report = await showDialog<Map<String, String>>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (context, setDialogState) => AlertDialog(
+          title: const Text('Report video'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              DropdownButtonFormField<String>(
+                value: category,
+                decoration: const InputDecoration(labelText: 'Reason'),
+                items: const [
+                  DropdownMenuItem(value: 'harassment', child: Text('Harassment')),
+                  DropdownMenuItem(value: 'spam', child: Text('Spam')),
+                  DropdownMenuItem(value: 'impersonation', child: Text('Impersonation')),
+                  DropdownMenuItem(value: 'sexual_content', child: Text('Sexual content')),
+                  DropdownMenuItem(value: 'violence', child: Text('Violence')),
+                  DropdownMenuItem(value: 'child_safety', child: Text('Child safety')),
+                  DropdownMenuItem(value: 'other', child: Text('Other')),
+                ],
+                onChanged: (value) {
+                  if (value != null) setDialogState(() => category = value);
+                },
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: detailsController,
+                maxLength: 2000,
+                maxLines: 3,
+                decoration: const InputDecoration(
+                  labelText: 'Additional details (optional)',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Cancel')),
+            FilledButton(
+              onPressed: () => Navigator.pop(dialogContext, {
+                'category': category,
+                'details': detailsController.text.trim(),
+              }),
+              child: const Text('Submit report'),
+            ),
+          ],
+        ),
+      ),
+    );
+    detailsController.dispose();
+    if (report == null || !mounted) return;
+    try {
+      await widget.auth.reportPost(
+        postId: widget.post['id'] as String,
+        category: report['category']!,
+        details: report['details']!,
+      );
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Report submitted for review.')),
+      );
+    } catch (error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(error.toString())),
+      );
+    }
+  }
+
   Future<void> _toggleLike() async {
     if (_likeBusy) return;
     final next = !_liked;
@@ -199,6 +269,15 @@ class _FeedPostCardState extends State<FeedPostCard> {
             leading: const CircleAvatar(child: Icon(Icons.person_outline)),
             title: Text(name?.isNotEmpty == true ? name! : '@$username'),
             subtitle: Text('@$username'),
+            trailing: PopupMenuButton<String>(
+              tooltip: 'Post options',
+              onSelected: (value) {
+                if (value == 'report') _reportPost();
+              },
+              itemBuilder: (_) => const [
+                PopupMenuItem(value: 'report', child: Text('Report video')),
+              ],
+            ),
           ),
           AspectRatio(
             aspectRatio: _controller?.value.aspectRatio ?? 16 / 9,
