@@ -136,6 +136,36 @@ class AuthService {
     }
   }
 
+  Future<Map<String, dynamic>> getCreatorProfile(String username) async {
+    _ensureConfigured();
+    final response = await _client
+        .get(_uri('/v1/users/${Uri.encodeComponent(username.trim())}'))
+        .timeout(const Duration(seconds: 15));
+    if (response.statusCode != 200) {
+      throw AuthException(_message(response, 'Creator profile could not be found.'));
+    }
+    final data = jsonDecode(response.body) as Map<String, dynamic>;
+    return Map<String, dynamic>.from(data['user'] as Map);
+  }
+
+  Future<Map<String, dynamic>> setFollowing({
+    required String username,
+    required bool follow,
+  }) async {
+    _ensureConfigured();
+    final token = await _storage.read(key: _tokenKey);
+    if (token == null || token.isEmpty) {
+      throw const AuthException('Your session has expired. Please log in again.');
+    }
+    final uri = _uri('/v1/users/${Uri.encodeComponent(username.trim())}/follow');
+    final response = follow
+        ? await _client.post(uri, headers: {'Authorization': 'Bearer $token'}).timeout(const Duration(seconds: 15))
+        : await _client.delete(uri, headers: {'Authorization': 'Bearer $token'}).timeout(const Duration(seconds: 15));
+    if (response.statusCode != 200) {
+      throw AuthException(_message(response, 'Follow action failed. Please try again.'));
+    }
+    return Map<String, dynamic>.from(jsonDecode(response.body) as Map);
+  }
   Uri _uri(String path) => Uri.parse('$_baseUrl$path');
 
   void _ensureConfigured() {
